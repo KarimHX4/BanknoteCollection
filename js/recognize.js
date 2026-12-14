@@ -76,7 +76,7 @@ async function getWorker(langs) {
   const p = T.createWorker(langs, osd ? 0 : 1, {
     workerPath: BASE() + 'worker.min.js', corePath: BASE(), langPath: BASE() + 'lang', gzip: true,
     legacyCore: osd, legacyLang: osd,
-    logger: m => m.status === 'recognizing text' && progressCb?.(m.progress),
+    logger: m => progressCb?.(m.progress, m.status),
   });
   workers.set(langs, p);
   return p;
@@ -166,25 +166,8 @@ export async function readNote(blobs, { forced, onStep, onProgress } = {}) {
     if (m2.candidates.length || vocabScore(t2) >= vocabScore(text) + 2.5) { flip = true; blobs[0] = fl; text = t2; match = m2; }
   }
   if (blobs[1]) { text += '\n' + await ocr(blobs[1], onProgress, 'eng'); match = matchText(text); }
-  if (match.candidates.length) return { text, script: scriptById('latin'), match, flip };
-  // rien en latin : détection de l'écriture, puis quelques écritures courantes
-  onStep?.('Détection de l\'écriture…');
-  const det = await detectScript(blobs[0]);
-  const sc = det && scriptFromOsd(det.script);
-  const tried = new Set();
-  const attempt = async sc2 => {
-    tried.add(sc2.id);
-    onStep?.(`Lecture (${sc2.nom})…`);
-    const t2 = await runAll(sc2.langs);
-    const m2 = matchText(t2);
-    return m2.candidates.length ? { text: text + '\n' + t2, script: sc2, detected: det, flip, match: { ...m2, annee: m2.annee || match.annee, valeur: m2.valeur || match.valeur } } : null;
-  };
-  if (sc && sc.id !== 'latin') { const r = await attempt(sc); if (r) return r; }
-  for (const id of ['arabic', 'hans', 'cyrillic', 'jpn']) {
-    if (tried.has(id)) continue;
-    const r = await attempt(scriptById(id)); if (r) return r;
-  }
-  return { text, script: scriptById('latin'), detected: det, match, flip };
+  // rien en alphabet latin : on s'arrête là (l'utilisateur choisit l'écriture, ce qui évite de longues recherches)
+  return { text, script: scriptById('latin'), match, flip, nothing: !match.candidates.length };
 }
 
 async function shrink(blob, max) {
@@ -274,26 +257,39 @@ Liste des entités disparues : ${disp}.`;
 }
 
 async function callGemini(key, model, parts) {
-  const r = await fetch(`${API}/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } }),
-  });
-  if (!r.ok) { const e = new Error((await r.text()).slice(0, 300)); e.status = r.status; throw e; }
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 60000);
+  let r;
+  try {
+    r = await fetch(`${API}/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } }),
+    });
+  } catch (e) { const x = new Error(e.name === 'AbortError' ? 'pas de réponse après 60 s' : 'connexion impossible (' + e.message + ')'); x.status = 0; throw x; }
+  finally { clearTimeout(to); }
+  if (!r.ok) {
+    let msg = (await r.text()).slice(0, 400);
+    try { msg = JSON.parse(msg).error?.message || msg; } catch (e) {}
+    const e = new Error(msg); e.status = r.status; throw e;
+  }
   const j = await r.json();
-  const txt = j.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-  return JSON.parse(txt.replace(/^```json|```$/g, '').trim());
+  const txt = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+  const m = txt.match(/\{[\s\S]*\}/);
+  if (!m) { const e = new Error('réponse vide ou illisible' + (j.promptFeedback?.blockReason ? ' (' + j.promptFeedback.blockReason + ')' : '')); e.status = 0; throw e; }
+  return JSON.parse(m[0]);
 }
 
-export async function pickFlashModel(key) {
+/** modèles « flash » disponibles pour cette clé, du plus récent au plus ancien */
+export async function listFlashModels(key) {
   const r = await fetch(`${API}/models?key=${encodeURIComponent(key)}&pageSize=200`);
-  if (!r.ok) throw new Error('Clé refusée (' + r.status + ')');
+  if (!r.ok) { let m = ''; try { m = (await r.json()).error?.message; } catch (e) {} throw new Error('Clé refusée (' + r.status + (m ? ' : ' + m : '') + ')'); }
   const j = await r.json();
-  const names = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+  const ver = n => parseFloat((n.match(/gemini-([\d.]+)/) || [])[1] || 0);
+  return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
     .map(m => m.name.replace('models/', ''))
-    .filter(n => /^gemini-[\d.]+-flash$/.test(n));
-  names.sort((a, b) => parseFloat(b.split('-')[1]) - parseFloat(a.split('-')[1]));
-  return names[0] || null;
+    .filter(n => /^gemini-[\d.]+-flash(-lite)?$/.test(n))
+    .sort((a, b) => ver(b) - ver(a) || a.length - b.length);
 }
+export async function pickFlashModel(key) { return (await listFlashModels(key))[0] || null; }
 
 export async function gemini(blobs, key, model, onModelChange) {
   const parts = [{ text: prompt() }];
@@ -303,9 +299,14 @@ export async function gemini(blobs, key, model, onModelChange) {
   }
   try { return await callGemini(key, model, parts); }
   catch (e) {
-    if (e.status === 404 || e.status === 400 && /model/i.test(e.message)) {
-      const m = await pickFlashModel(key);
-      if (m && m !== model) { onModelChange?.(m); return callGemini(key, m, parts); }
+    // clé refusée : inutile d'essayer d'autres modèles
+    if (e.status === 401 || e.status === 403 || (e.status === 400 && /api key/i.test(e.message))) throw e;
+    // modèle inconnu, quota gratuit épuisé (429) ou surcharge : on essaie les autres modèles flash
+    let models = [];
+    try { models = await listFlashModels(key); } catch (x) {}
+    for (const m of [...models, 'gemini-2.5-flash'].filter((m, i, a) => m !== model && a.indexOf(m) === i).slice(0, 4)) {
+      try { const r = await callGemini(key, m, parts); onModelChange?.(m); return r; }
+      catch (x) { if (x.status === 401 || x.status === 403) throw x; }
     }
     throw e;
   }

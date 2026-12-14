@@ -369,6 +369,19 @@ function addAnalyzeButton() {
   }
 }
 
+const STATUS_FR = {
+  'loading tesseract core': 'Chargement du lecteur', 'initializing tesseract': 'Démarrage du lecteur', 'initialized tesseract': 'Lecteur prêt',
+  'loading language traineddata': 'Chargement de la langue', 'loaded language traineddata': 'Langue chargée',
+  'initializing api': 'Préparation', 'initialized api': 'Prêt', 'recognizing text': 'Lecture du texte',
+};
+const geminiError = e => {
+  const st = e.status;
+  if (st === 429) return 'quota gratuit atteint pour le moment (réessaie dans une minute)';
+  if (st === 401 || st === 403 || /api key/i.test(e.message)) return 'clé refusée — vérifie-la dans Réglages';
+  if (st === 503 || st === 500) return 'service surchargé, réessaie';
+  return e.message.slice(0, 160);
+};
+
 async function recognize(forced = 'auto') {
   const box = $('#recog'); box.hidden = false;
   const blobs = [photos.recto?.blob, photos.verso?.blob].filter(Boolean);
@@ -379,15 +392,27 @@ async function recognize(forced = 'auto') {
       const r = await gemini(blobs, settings.geminiKey, settings.geminiModel, m => { settings.geminiModel = m; saveSettings(); $('#sModel').value = m; });
       applyGemini(r); return;
     } catch (e) {
-      box.innerHTML = `Gemini indisponible (${esc(e.message.slice(0, 120))}). Passage à la lecture du texte…`;
+      console.warn('Gemini', e);
+      // on n'enchaîne pas automatiquement sur la lecture hors ligne (lente) : l'utilisateur choisit
+      box.innerHTML = `Gemini n'a pas pu lire le billet : <b>${esc(geminiError(e))}</b>.
+        <div class="actions wrap" style="margin-top:8px"><button type="button" class="btn" id="retryGemini">${ICON('arrow-clockwise')} Réessayer Gemini</button>
+        <button type="button" class="btn" id="offlineRead">${ICON('scan')} Lire sans Gemini</button></div>`;
+      $('#retryGemini').onclick = () => recognize('auto');
+      $('#offlineRead').onclick = () => recognize('latin');
+      return;
     }
   }
   box.innerHTML = '<span class="spin"></span><span id="ocrStep">Lecture du texte…</span> <span id="ocrPct"></span>';
+  const timer = setTimeout(() => { const e = $('#ocrStep'); if (e) e.textContent += ' (la première lecture peut prendre jusqu\'à une minute)'; }, 12000);
   try {
     const r = await readNote(blobs, {
       forced,
       onStep: m => { const e = $('#ocrStep'); if (e) e.textContent = m; const p = $('#ocrPct'); if (p) p.textContent = ''; },
-      onProgress: p => { const e = $('#ocrPct'); if (e) e.textContent = Math.round(p * 100) + ' %'; },
+      onProgress: (p, status) => {
+        const e = $('#ocrPct'); if (!e) return;
+        const label = STATUS_FR[status] || '';
+        e.textContent = (label && status !== 'recognizing text' ? label + ' ' : '') + (p != null ? Math.round(p * 100) + ' %' : '');
+      },
     });
     if (r.flip && photos.recto) {   // billet lu à l'envers : on remet la photo à l'endroit
       const ph = photos.recto, b = await rotateBlob(ph.blob, 180);
@@ -397,7 +422,7 @@ async function recognize(forced = 'auto') {
   } catch (e) {
     console.error(e);
     box.innerHTML = 'Reconnaissance impossible : ' + esc(e.message || e) + '. Saisis les informations à la main.';
-  }
+  } finally { clearTimeout(timer); }
 }
 
 function applyGemini(r) {
@@ -616,8 +641,8 @@ function bindSettings() {
     const st = $('#sKeyStatus'); st.textContent = 'Test…';
     try {
       const m = await pickFlashModel($('#sKey').value.trim());
+      if (m) { $('#sModel').value = m; settings.geminiModel = m; saveSettings(); }
       st.textContent = m ? `Clé valide. Modèle le plus récent disponible : ${m}` : 'Clé valide';
-      if (m && !$('#sModel').value) { $('#sModel').value = m; settings.geminiModel = m; saveSettings(); }
     } catch (e) { st.textContent = 'Erreur : ' + e.message; }
   };
   $('#exportJson').onclick = () => exportJson(true);
@@ -739,6 +764,7 @@ async function main() {
   renderMap();
 
   if (navigator.storage?.persist) navigator.storage.persist().then(storageInfo);
+  if (!settings.geminiKey) (window.requestIdleCallback || (f => setTimeout(f, 3000)))(() => warmOCR(), { timeout: 6000 });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 main();
