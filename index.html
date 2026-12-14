@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Billets du monde — ma collection</title>
+<meta name="description" content="Suivi d'une collection de billets de banque du monde : carte, pays manquants, photos et reconnaissance automatique.">
+<meta name="theme-color" content="#1d4636">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" class="logo">
+    <div>
+      <h1>Billets du monde</h1>
+      <div class="sub" id="refLabel">ONU + observateurs</div>
+    </div>
+  </div>
+  <div class="progress" id="progress" title="Pays possédés sur le total du référentiel">
+    <div class="pnum"><strong id="pOwned">0</strong> / <span id="pTotal">0</span> pays</div>
+    <div class="pbar"><div id="pBar"></div></div>
+    <div class="pmeta"><span id="pPct">0 %</span> · <span id="pMissing">0</span> manquants</div>
+  </div>
+  <div class="search">
+    <input id="search" type="search" placeholder="Aller à un pays…" autocomplete="off" aria-label="Rechercher un pays">
+    <ul id="searchResults" class="results" hidden></ul>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-view="map" class="active"><span class="ico">🗺️</span><span>Carte</span></button>
+  <button data-view="countries"><span class="ico">📋</span><span>Pays</span></button>
+  <button data-view="missing"><span class="ico">🎯</span><span>Manquants <b id="missingBadge"></b></span></button>
+  <button data-view="collection"><span class="ico">💵</span><span>Collection</span></button>
+  <button data-view="settings"><span class="ico">⚙️</span><span>Réglages</span></button>
+</nav>
+
+<main>
+  <!-- CARTE -->
+  <section id="view-map" class="view active">
+    <div class="mapbar">
+      <div class="seg" id="mapMode">
+        <button data-mode="all" class="on">Toute la collection</button>
+        <button data-mode="current">Devise actuelle seulement</button>
+      </div>
+      <div class="legend">
+        <span><i class="sw own"></i>Possédé</span>
+        <span><i class="sw ind"></i>Via un pays disparu / une union</span>
+        <span><i class="sw miss"></i>Manquant</span>
+        <span><i class="sw out"></i>Hors objectif</span>
+      </div>
+    </div>
+    <div class="mapwrap" id="mapwrap">
+      <svg id="map" role="img" aria-label="Carte du monde de la collection"></svg>
+      <div class="zoom">
+        <button id="zin" aria-label="Zoomer">＋</button>
+        <button id="zout" aria-label="Dézoomer">－</button>
+        <button id="zreset" aria-label="Vue complète">⤢</button>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="maploading" id="mapLoading">Chargement de la carte…</div>
+    </div>
+    <h2 class="sec">Progression par continent</h2>
+    <div class="conts" id="contCards"></div>
+  </section>
+
+  <!-- LISTE DES PAYS -->
+  <section id="view-countries" class="view">
+    <div class="filters">
+      <div class="seg" id="cFilter">
+        <button data-f="all" class="on">Tous</button>
+        <button data-f="own">Possédés</button>
+        <button data-f="missing">Manquants</button>
+      </div>
+      <select id="cCont" aria-label="Continent"><option value="">Tous les continents</option></select>
+      <label class="chk"><input type="checkbox" id="cShowOut"> Inclure hors objectif</label>
+    </div>
+    <div id="countryList" class="clist"></div>
+  </section>
+
+  <!-- MANQUANTS -->
+  <section id="view-missing" class="view">
+    <div class="missing-head">
+      <p id="missingIntro"></p>
+      <div class="actions">
+        <button class="btn" id="copyMissing">📋 Copier la liste</button>
+        <button class="btn" id="shareMissing">📤 Partager</button>
+      </div>
+    </div>
+    <div id="missingList"></div>
+  </section>
+
+  <!-- COLLECTION -->
+  <section id="view-collection" class="view">
+    <div class="stats" id="stats"></div>
+    <div class="filters">
+      <div class="seg" id="nType">
+        <button data-t="" class="on">Tous</button>
+        <button data-t="actuel">Actuels</button>
+        <button data-t="ancienne">Anciennes devises</button>
+        <button data-t="disparu">Pays disparus</button>
+        <button data-t="fantaisie">Fantaisie</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="nTrade"> Doublons / à échanger</label>
+      <input id="nSearch" type="search" placeholder="Filtrer (pays, valeur, Pick…)">
+      <select id="nSort" aria-label="Tri">
+        <option value="recent">Ajout récent</option>
+        <option value="pays">Pays (A→Z)</option>
+        <option value="annee">Année</option>
+        <option value="valeur">Valeur faciale</option>
+      </select>
+    </div>
+    <div id="noteGrid" class="grid"></div>
+    <div id="emptyCollection" class="empty" hidden>
+      <p>Ta collection est vide pour l'instant.</p>
+      <p>Appuie sur <b>＋</b> pour photographier ou saisir ton premier billet.</p>
+    </div>
+  </section>
+
+  <!-- REGLAGES -->
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h3>Objectif</h3>
+      <label class="row">Pays à compter dans le total
+        <select id="sRef">
+          <option value="onu">193 États membres de l'ONU</option>
+          <option value="onu_obs">ONU + observateurs (Vatican, Palestine) — 195</option>
+          <option value="etats">+ États à reconnaissance limitée (Taïwan, Kosovo, Somaliland…)</option>
+          <option value="tous">+ territoires émetteurs (Hong Kong, Jersey, Bermudes…)</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="sNoOwn"> Retirer du total les pays sans billet propre (Monaco, Kiribati, Équateur…) tant que je n'en ai pas</label>
+      <label class="chk"><input type="checkbox" id="sFormer"> Un billet d'un pays disparu compte pour ses pays successeurs (ex. URSS → Russie, Ukraine…)</label>
+      <label class="chk"><input type="checkbox" id="sUnion"> Un billet d'une union monétaire (euro, franc CFA, dollar caraïbe…) compte pour tous les pays de la zone</label>
+      <label class="chk"><input type="checkbox" id="sFantasy"> Les billets fantaisistes rattachés à un pays comptent pour ce pays</label>
+      <p class="hint">Les anciens noms d'un même État (Zaïre, Ceylan, Birmanie…) et les anciennes devises (franc, peseta, mark…) comptent toujours pour le pays.</p>
+    </div>
+    <div class="card">
+      <h3>Reconnaissance des photos</h3>
+      <p class="hint">Sans réglage, l'appli lit le texte du billet (OCR gratuit, dans le navigateur) et devine le pays. Pour une reconnaissance bien plus fiable (valeur, année, pays disparus, écritures non latines), ajoute une clé API Gemini gratuite : <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. La clé reste sur cet appareil.</p>
+      <label class="row">Clé API Gemini (facultative)
+        <input id="sKey" type="password" placeholder="AIza…" autocomplete="off">
+      </label>
+      <label class="row">Modèle Gemini
+        <input id="sModel" type="text" placeholder="gemini-3.8-flash">
+      </label>
+      <button class="btn" id="sTestKey">Tester la clé</button> <span id="sKeyStatus" class="hint"></span>
+    </div>
+    <div class="card">
+      <h3>Sauvegarde</h3>
+      <p class="hint">Les données restent dans ce navigateur. Exporte régulièrement une sauvegarde (et pour passer du téléphone à l'ordinateur).</p>
+      <div class="actions wrap">
+        <button class="btn" id="exportJson">💾 Exporter (avec photos)</button>
+        <button class="btn" id="exportJsonLite">💾 Exporter (sans photos)</button>
+        <button class="btn" id="exportCsv">📊 Exporter en CSV</button>
+        <label class="btn">📂 Importer une sauvegarde<input type="file" id="importJson" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="hint" id="storageInfo"></p>
+    </div>
+    <div class="card">
+      <h3>À propos</h3>
+      <p class="hint">Billets du monde — application web installable (sur Android : menu ⋮ du navigateur → « Ajouter à l'écran d'accueil »). Fonctionne hors ligne après la première visite. Carte : Natural Earth / world-atlas. Référentiel : ONU, ISO 3166, CLDR.</p>
+      <button class="btn danger" id="wipe">Tout effacer…</button>
+    </div>
+  </section>
+</main>
+
+<!-- bouton d'ajout -->
+<div class="fab" id="fab">
+  <div class="fabmenu" id="fabMenu" hidden>
+    <label class="fabitem">📷 Photographier un billet<input type="file" id="photoInput" accept="image/*" capture="environment" hidden></label>
+    <label class="fabitem">🖼️ Importer des photos<input type="file" id="photoMulti" accept="image/*" multiple hidden></label>
+    <button class="fabitem" id="manualAdd">✍️ Saisie manuelle</button>
+  </div>
+  <button class="fabbtn" id="fabBtn" aria-label="Ajouter un billet">＋</button>
+</div>
+
+<!-- panneau pays -->
+<aside class="sheet" id="countrySheet" hidden>
+  <div class="sheet-inner">
+    <button class="close" data-close aria-label="Fermer">✕</button>
+    <div id="countryBody"></div>
+  </div>
+</aside>
+
+<!-- formulaire billet -->
+<dialog id="noteDialog" class="dlg">
+  <form id="noteForm" method="dialog">
+    <header class="dlg-head">
+      <h2 id="noteTitle">Nouveau billet</h2>
+      <button type="button" class="close" data-cancel aria-label="Fermer">✕</button>
+    </header>
+    <div class="dlg-body">
+      <div class="photos">
+        <div class="ph" data-side="recto">
+          <img alt="" hidden><span>Recto</span>
+          <div class="phbtns">
+            <label class="mini">📷<input type="file" accept="image/*" capture="environment" hidden></label>
+            <label class="mini">🖼️<input type="file" accept="image/*" hidden></label>
+            <button type="button" class="mini rm" hidden>🗑️</button>
+          </div>
+        </div>
+        <div class="ph" data-side="verso">
+          <img alt="" hidden><span>Verso</span>
+          <div class="phbtns">
+            <label class="mini">📷<input type="file" accept="image/*" capture="environment" hidden></label>
+            <label class="mini">🖼️<input type="file" accept="image/*" hidden></label>
+            <button type="button" class="mini rm" hidden>🗑️</button>
+          </div>
+        </div>
+      </div>
+      <div class="recog" id="recog" hidden></div>
+
+      <label class="row">Type de billet
+        <select name="type" id="fType">
+          <option value="actuel">Pays actuel — devise actuelle</option>
+          <option value="ancienne">Pays actuel — ancienne devise</option>
+          <option value="disparu">Pays disparu / ancien nom</option>
+          <option value="fantaisie">Billet fantaisiste / souvenir / spécimen</option>
+        </select>
+      </label>
+      <div class="row f-pays">Pays
+        <div class="combo">
+          <input id="fPaysInput" placeholder="Rechercher un pays…" autocomplete="off">
+          <input type="hidden" name="pays" id="fPays">
+          <ul class="results" hidden></ul>
+        </div>
+      </div>
+      <div class="row f-disparu" hidden>Pays disparu
+        <select name="disparu" id="fDisparu"></select>
+      </div>
+      <div class="f-disparuAutre" hidden>
+        <label class="row">Nom de l'entité <input name="disparuNom" placeholder="ex. Hawaï, Ryukyu…"></label>
+      </div>
+      <label class="row f-fantaisie" hidden>Nom / émetteur fantaisiste
+        <input name="fantaisieNom" placeholder="ex. Billet 0 euro, Sealand, Atlantis…">
+      </label>
+      <div class="grid2">
+        <label class="row">Valeur faciale <input name="valeur" inputmode="decimal" placeholder="ex. 100"></label>
+        <label class="row">Devise
+          <input name="devise" id="fDevise" list="deviseList" placeholder="ex. francs, EUR…">
+          <datalist id="deviseList"></datalist>
+        </label>
+        <label class="row">Année <input name="annee" inputmode="numeric" placeholder="ex. 1993"></label>
+        <label class="row">Réf. catalogue (Pick) <input name="pick" placeholder="ex. P-155a"></label>
+        <label class="row">État
+          <select name="etat">
+            <option value="">—</option>
+            <option>UNC (neuf)</option><option>AU (presque neuf)</option><option>XF (superbe)</option>
+            <option>VF (très beau)</option><option>F (beau)</option><option>VG (très bien conservé)</option>
+            <option>G (bien conservé)</option><option>P (médiocre)</option>
+          </select>
+        </label>
+        <label class="row">N° de série <input name="serie"></label>
+        <label class="row">Quantité possédée <input name="quantite" type="number" min="1" value="1"></label>
+        <label class="row">Date d'acquisition <input name="acqDate" type="date"></label>
+        <label class="row">Provenance <input name="acqSource" placeholder="voyage, bourse, cadeau…"></label>
+        <label class="row">Prix payé (€) <input name="acqPrix" inputmode="decimal"></label>
+      </div>
+      <label class="chk"><input type="checkbox" name="aEchanger"> Disponible à l'échange</label>
+      <label class="row">Remarques <textarea name="remarques" rows="2"></textarea></label>
+    </div>
+    <footer class="dlg-foot">
+      <button type="button" class="btn danger" id="noteDelete" hidden>Supprimer</button>
+      <span class="grow"></span>
+      <button type="button" class="btn" data-cancel>Annuler</button>
+      <button type="submit" class="btn primary">Enregistrer</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- visionneuse -->
+<dialog id="viewer" class="viewer">
+  <button class="close" data-close aria-label="Fermer">✕</button>
+  <div id="viewerBody"></div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
