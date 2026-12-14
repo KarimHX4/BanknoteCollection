@@ -36,7 +36,7 @@ jobs:
           cp android-app/capacitor.config.json build-android/
           cd build-android
           npm init -y > /dev/null
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
+          npm install @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1 @capacitor/filesystem@8.1.6 @capacitor/share@8.0.3
           npx cap add android
           # icônes + permission caméra + numéro de version
           cp -r ../android-app/res/* android/app/src/main/res/
