@@ -246,3 +246,8 @@ main{max-width:1200px;margin:0 auto;padding:14px 16px}
 .kv dd .ph-thin,.ch + .kv b .ph-thin{color:var(--gold)}
 .viewer .close{top:calc(12px + var(--sat))}
 @media (min-width:761px){.sheet .close{top:calc(12px + var(--sat))}}
+
+.ph .busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:.85rem}
+.mini.crp.on{background:var(--gold);color:var(--paper);border-color:var(--gold)}
+.ph{aspect-ratio:2/1}
+.ph img{object-fit:contain;background:var(--paper2)}

@@ -99,6 +99,46 @@ export async function detectScript(blob) {
   } catch (e) { console.warn('OSD', e); return null; }
 }
 
+/** Sens du texte (Tesseract OSD) : renvoie l'angle (0/90/180/270) à appliquer pour remettre le billet à l'endroit, ou 0 */
+export async function detectOrientation(blob) {
+  try {
+    const w = await getWorker('osd');
+    const { data } = await w.detect(blob);
+    if (data.orientation_degrees != null && (data.orientation_confidence ?? 0) >= 1.5) return data.orientation_degrees;
+  } catch (e) { console.warn('OSD', e); }
+  // trop peu de texte pour l'OSD : on lit le billet à l'endroit et retourné, et on garde le sens le plus lisible
+  try {
+    const flipped = await rotate180(blob);
+    const w = await getWorker('eng');
+    const vocab = orientVocab();
+    // score = mots réellement présents dans le vocabulaire des billets (pays, banques, unités) + valeurs rondes
+    const score = async b => { const { data } = await w.recognize(b);
+      const toks = strip(data.text || '').split(' ').filter(Boolean);
+      return toks.filter(t => t.length >= 3 && vocab.has(t)).length * 10
+        + toks.filter(t => /^(1|2|5|25)0*$/.test(t) && t.length >= 2).length * 4 + (data.confidence || 0) / 20; };
+    const a = await score(blob), r = await score(flipped);
+    console.debug('orientation 0/180', a, r);
+    return r - a >= 2.5 && r >= 1.6 * a ? 180 : 0;
+  } catch (e) { console.warn('orientation', e); return 0; }
+}
+let _vocab = null;
+function orientVocab() {
+  if (_vocab) return _vocab;
+  _vocab = new Set(['BANK', 'BANQUE', 'BANCO', 'BANCA', 'BANKA', 'CENTRAL', 'CENTRALE', 'NATIONAL', 'NATIONALE', 'NACIONAL', 'RESERVE', 'REPUBLIC',
+    'REPUBLIQUE', 'REPUBLICA', 'STATE', 'GOVERNMENT', 'TREASURY', 'MONETARY', 'AUTHORITY', 'NOTE', 'LEGAL', 'TENDER', 'PAY', 'BEARER', 'DEMAND',
+    'FRANCS', 'FRANC', 'DOLLARS', 'DOLLAR', 'POUNDS', 'RUPEES', 'PESOS', 'SHILLINGS', 'CENTS', 'EURO', 'LIRE', 'MARK', 'GOUVERNEUR', 'GOVERNOR',
+    'BILLET', 'EMISSION', 'ONE', 'TWO', 'FIVE', 'TEN', 'TWENTY', 'FIFTY', 'HUNDRED', 'THOUSAND', 'CENT', 'MILLE', 'CINQ', 'DIX', 'VINGT', 'CINQUANTE']);
+  for (const list of [REF.pays.map(p => p.kw), REF.disparus.map(d => d.kw)]) for (const kws of list) for (const k of kws)
+    for (const t of strip(k).split(' ')) if (t.length >= 4 && /^[A-Z]+$/.test(t)) _vocab.add(t);
+  return _vocab;
+}
+async function rotate180(blob) {
+  const bm = await createImageBitmap(blob);
+  const c = Object.assign(document.createElement('canvas'), { width: bm.width, height: bm.height });
+  const g = c.getContext('2d'); g.translate(c.width, c.height); g.rotate(Math.PI); g.drawImage(bm, 0, 0);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+}
+
 /**
  * Lecture complète : latin d'abord, puis détection de l'écriture et 2e lecture dans la bonne langue.
  * forced : id d'écriture choisi par l'utilisateur. onStep(message) informe de l'étape en cours.

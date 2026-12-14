@@ -3,7 +3,8 @@ import { db, uid, settings, saveSettings, loadImage, resize, blobToDataURL, data
 import { PAYS, DISPARUS, UNIONS, CONTS, flag, norm, CAT_LABEL, TYPE_LABEL, REF_LABEL,
   coverage, status, totals, missingList, searchCountries, inReference, noteOrigin, noteFlag, ICON } from './logic.js';
 import { initMap, paint, select as mapSelect, focus as mapFocus, setTipLabel } from './map.js';
-import { readNote, SCRIPTS, gemini, pickFlashModel } from './recognize.js';
+import { readNote, SCRIPTS, gemini, pickFlashModel, detectOrientation } from './recognize.js';
+import { autoCrop, rotateBlob } from './crop.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -280,14 +281,40 @@ function toggleTypeFields() {
   updateDeviseList();
 }
 
-function setPhoto(side, blob, id) {
+function setPhoto(side, blob, id, extra = {}) {
   if (photos[side]?.url) URL.revokeObjectURL(photos[side].url);
   const box = $(`.ph[data-side="${side}"]`);
-  if (!blob) { photos[side] = null; box.querySelector('img').hidden = true; box.querySelector('.rm').hidden = true; return; }
+  const show = on => { box.querySelector('img').hidden = !on; box.querySelectorAll('.rm,.rot,.crp').forEach(b => b.hidden = !on); };
+  if (!blob) { photos[side] = null; show(false); return; }
   const url = URL.createObjectURL(blob);
-  photos[side] = { blob, url, id };
-  const img = box.querySelector('img'); img.src = url; img.hidden = false;
-  box.querySelector('.rm').hidden = false;
+  photos[side] = { blob, url, id, ...extra };
+  box.querySelector('img').src = url; show(true);
+  box.querySelector('.crp').hidden = !extra.original;
+  box.querySelector('.crp').classList.toggle('on', !!extra.cropped);
+}
+function phBusy(side, msg) {
+  const box = $(`.ph[data-side="${side}"]`);
+  let b = box.querySelector('.busy');
+  if (!msg) { b?.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.className = 'busy'; box.appendChild(b); }
+  b.innerHTML = `<span class="spin"></span>${msg}`;
+}
+/** photo prise ou importée -> réduite, puis recadrée et mise à l'horizontale */
+async function addPhoto(side, file) {
+  const base = await fileToBlob(file);
+  if (settings.autoCrop === false) { setPhoto(side, base); return; }
+  setPhoto(side, base);
+  phBusy(side, 'Recadrage…');
+  try {
+    const r = await autoCrop(base);
+    let out = r.blob;
+    phBusy(side, 'Mise à l\'endroit…');
+    const deg = await detectOrientation(out);           // texte à l'envers ou de côté ?
+    if (deg) out = await rotateBlob(out, deg);
+    setPhoto(side, out, undefined, { original: base, cropped: r.cropped, autoBlob: out });
+    if (!r.cropped) toast('Bords du billet non trouvés : photo seulement mise à l\'horizontale');
+  } catch (e) { console.warn(e); }
+  phBusy(side, null);
 }
 async function fileToBlob(file) {
   const img = await loadImage(file);
@@ -317,7 +344,7 @@ async function openNoteForm(note, preset = {}) {
   }
   if (!dlg.open) dlg.showModal();
   if (preset.photoFile) {
-    const b = await fileToBlob(preset.photoFile); setPhoto('recto', b); recognize();
+    await addPhoto('recto', preset.photoFile); recognize();
   }
   if (note && !note.photos?.recto) { /* rien */ }
   addAnalyzeButton();
@@ -562,7 +589,7 @@ function renderThemePicker() {
 }
 function bindSettings() {
   renderThemePicker();
-  const map = { sRef: 'ref', sNoOwn: 'noOwn', sFormer: 'former', sUnion: 'union', sFantasy: 'fantasy', sKey: 'geminiKey', sModel: 'geminiModel' };
+  const map = { sCrop: 'autoCrop', sRef: 'ref', sNoOwn: 'noOwn', sFormer: 'former', sUnion: 'union', sFantasy: 'fantasy', sKey: 'geminiKey', sModel: 'geminiModel' };
   for (const [elId, key] of Object.entries(map)) {
     const el = $('#' + elId);
     if (el.type === 'checkbox') el.checked = !!settings[key]; else el.value = settings[key] || '';
@@ -655,7 +682,7 @@ async function main() {
   $$('.ph').forEach(box => {
     const side = box.dataset.side;
     const useBlob = async f => {
-      setPhoto(side, await fileToBlob(f));
+      await addPhoto(side, f);
       if (side === 'recto' && !editing && !$('#fPays').value) recognize(); else addAnalyzeButton();
     };
     $$('input[type=file]', box).forEach(inp => {
@@ -663,6 +690,20 @@ async function main() {
       inp._handle = useBlob;
     });
     box.querySelector('.rm').onclick = () => setPhoto(side, null);
+    box.querySelector('.rot').onclick = async () => {
+      const ph = photos[side]; if (!ph) return;
+      // billet recadré (déjà horizontal) : demi-tour ; photo d'origine : quart de tour
+      const showingAuto = ph.original && ph.blob !== ph.original;
+      const b = await rotateBlob(ph.blob, showingAuto ? 180 : 90);
+      if (!ph.original) setPhoto(side, b);
+      else if (showingAuto) setPhoto(side, b, undefined, { original: ph.original, autoBlob: b, cropped: ph.cropped });
+      else setPhoto(side, b, undefined, { original: b, autoBlob: ph.autoBlob, cropped: false });
+    };
+    box.querySelector('.crp').onclick = () => {
+      const ph = photos[side]; if (!ph?.original) return;
+      const useOrig = ph.blob !== ph.original;
+      setPhoto(side, useOrig ? ph.original : ph.autoBlob, undefined, { original: ph.original, autoBlob: ph.autoBlob, cropped: !useOrig });
+    };
   });
 
   // appli Android : l'appareil photo natif (le sélecteur de fichiers du WebView ouvre la galerie)

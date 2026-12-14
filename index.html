@@ -156,6 +156,7 @@
     </div>
     <div class="card">
       <h3>Reconnaissance des photos</h3>
+      <label class="chk"><input type="checkbox" id="sCrop"> Recadrer automatiquement les billets et les mettre à l'horizontale (photo et import)</label>
       <p class="hint">Sans réglage, l'appli lit le texte du billet (OCR gratuit, dans le navigateur) et devine le pays. Sans clé, l'appli lit 26 écritures (latin, cyrillique, grec, arabe, hébreu, chinois, japonais, coréen, thaï, devanagari, bengali, tamoul, géorgien, arménien, amharique, khmer, birman…) et détecte l'écriture automatiquement. Pour une reconnaissance encore plus fiable (valeur, année, référence Pick), ajoute une clé API Gemini gratuite : <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. La clé reste sur cet appareil.</p>
       <label class="row">Clé API Gemini (facultative)
         <input id="sKey" type="password" placeholder="AIza…" autocomplete="off">
@@ -216,7 +217,7 @@
           <div class="phbtns">
             <label class="mini" aria-label="Photographier"><i class="ph-thin ph-camera" aria-hidden="true"></i><input type="file" accept="image/*" capture="environment" hidden></label>
             <label class="mini" aria-label="Choisir une image"><i class="ph-thin ph-image" aria-hidden="true"></i><input type="file" accept="image/*" hidden></label>
-            <button type="button" class="mini rm" hidden aria-label="Retirer"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>
+            <button type="button" class="mini crp" hidden aria-label="Recadrage automatique / photo d'origine" title="Recadrage automatique / photo d'origine"><i class="ph-thin ph-crop" aria-hidden="true"></i></button><button type="button" class="mini rot" hidden aria-label="Tourner" title="Tourner"><i class="ph-thin ph-arrow-clockwise" aria-hidden="true"></i></button><button type="button" class="mini rm" hidden aria-label="Retirer"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>
           </div>
         </div>
         <div class="ph" data-side="verso">
@@ -224,7 +225,7 @@
           <div class="phbtns">
             <label class="mini" aria-label="Photographier"><i class="ph-thin ph-camera" aria-hidden="true"></i><input type="file" accept="image/*" capture="environment" hidden></label>
             <label class="mini" aria-label="Choisir une image"><i class="ph-thin ph-image" aria-hidden="true"></i><input type="file" accept="image/*" hidden></label>
-            <button type="button" class="mini rm" hidden aria-label="Retirer"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>
+            <button type="button" class="mini crp" hidden aria-label="Recadrage automatique / photo d'origine" title="Recadrage automatique / photo d'origine"><i class="ph-thin ph-crop" aria-hidden="true"></i></button><button type="button" class="mini rot" hidden aria-label="Tourner" title="Tourner"><i class="ph-thin ph-arrow-clockwise" aria-hidden="true"></i></button><button type="button" class="mini rm" hidden aria-label="Retirer"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>
           </div>
         </div>
       </div>
