@@ -36,7 +36,7 @@ jobs:
           cp android-app/capacitor.config.json build-android/
           cd build-android
           npm init -y > /dev/null
-          npm install @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1 @capacitor/filesystem@8.1.6 @capacitor/share@8.0.3
+          npm install @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1 @capacitor/filesystem@8.1.6 @capacitor/share@8.0.3 @capacitor/camera@8.2.8
           npx cap add android
           # icônes + permission caméra + numéro de version
           cp -r ../android-app/res/* android/app/src/main/res/
@@ -49,11 +49,17 @@ jobs:
           # SDK Android déjà installé sur les machines GitHub
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "sdk.dir=$ANDROID_HOME" > build-android/android/local.properties
-          mkdir -p ~/.android && cp android-app/debug.keystore ~/.android/debug.keystore
+          KS="$GITHUB_WORKSPACE/android-app/debug.keystore"
           cd build-android/android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          # signature toujours faite avec la même clé (sinon Android refuse les mises à jour)
+          ./gradlew assembleDebug --no-daemon \
+            -Pandroid.injected.signing.store.file="$KS" \
+            -Pandroid.injected.signing.store.password=android \
+            -Pandroid.injected.signing.key.alias=androiddebugkey \
+            -Pandroid.injected.signing.key.password=android
           cp app/build/outputs/apk/debug/app-debug.apk ../../BilletsDuMonde.apk
+          keytool -printcert -jarfile ../../BilletsDuMonde.apk | grep -i "SHA256" || "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs ../../BilletsDuMonde.apk | head -5
 
       - uses: actions/upload-artifact@v4
         with:

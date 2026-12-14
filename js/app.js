@@ -637,6 +637,7 @@ async function main() {
   const closeFab = () => { fab.classList.remove('open'); $('#fabMenu').hidden = true; };
   $('#manualAdd').onclick = () => { closeFab(); openNoteForm(null, currentCountry ? { pays: currentCountry } : {}); };
   $('#photoInput').onchange = e => { closeFab(); const f = e.target.files[0]; e.target.value = ''; if (f) openNoteForm(null, { photoFile: f }); };
+  $('#photoInput')._handle = blob => { closeFab(); openNoteForm(null, { photoFile: blob }); };
   $('#photoMulti').onchange = e => {
     closeFab(); const fs = [...e.target.files]; e.target.value = '';
     if (!fs.length) return;
@@ -653,13 +654,30 @@ async function main() {
   $('#noteDelete').onclick = deleteNote;
   $$('.ph').forEach(box => {
     const side = box.dataset.side;
-    $$('input[type=file]', box).forEach(inp => inp.onchange = async () => {
-      const f = inp.files[0]; inp.value = ''; if (!f) return;
+    const useBlob = async f => {
       setPhoto(side, await fileToBlob(f));
       if (side === 'recto' && !editing && !$('#fPays').value) recognize(); else addAnalyzeButton();
+    };
+    $$('input[type=file]', box).forEach(inp => {
+      inp.onchange = () => { const f = inp.files[0]; inp.value = ''; if (f) useBlob(f); };
+      inp._handle = useBlob;
     });
     box.querySelector('.rm').onclick = () => setPhoto(side, null);
   });
+
+  // appli Android : l'appareil photo natif (le sélecteur de fichiers du WebView ouvre la galerie)
+  if (NATIVE && window.Capacitor.Plugins.Camera) {
+    $$('input[type=file][capture]').forEach(inp => inp.addEventListener('click', async e => {
+      e.preventDefault();
+      try {
+        const r = await window.Capacitor.Plugins.Camera.takePhoto({ quality: 90, targetWidth: 2400, targetHeight: 2400, saveToGallery: false, correctOrientation: true });
+        const blob = await (await fetch(r.webPath)).blob();
+        inp._handle?.(blob);
+      } catch (err) {
+        if (!/cancel/i.test(err?.message || '')) toast('Appareil photo indisponible : ' + (err?.message || err));
+      }
+    }));
+  }
 
   bindSettings();
   const v = location.hash.slice(1);
