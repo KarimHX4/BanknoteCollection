@@ -156,7 +156,7 @@
     </div>
     <div class="card">
       <h3>Reconnaissance des photos</h3>
-      <label class="chk"><input type="checkbox" id="sCrop"> Recadrer automatiquement les billets et les mettre à l'horizontale (photo et import)</label>
+      <label class="chk"><input type="checkbox" id="sCrop"> Proposer le recadrage après chaque photo ou import (le billet est ensuite mis à l'horizontale)</label>
       <p class="hint">Sans réglage, l'appli lit le texte du billet (OCR gratuit, dans le navigateur) et devine le pays. Sans clé, l'appli lit 26 écritures (latin, cyrillique, grec, arabe, hébreu, chinois, japonais, coréen, thaï, devanagari, bengali, tamoul, géorgien, arménien, amharique, khmer, birman…) et détecte l'écriture automatiquement. Pour une reconnaissance encore plus fiable (valeur, année, référence Pick), ajoute une clé API Gemini gratuite : <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. La clé reste sur cet appareil.</p>
       <label class="row">Clé API Gemini (facultative)
         <input id="sKey" type="password" placeholder="AIza…" autocomplete="off">
@@ -217,7 +217,7 @@
           <div class="phbtns">
             <label class="mini" aria-label="Photographier"><i class="ph-thin ph-camera" aria-hidden="true"></i><input type="file" accept="image/*" capture="environment" hidden></label>
             <label class="mini" aria-label="Choisir une image"><i class="ph-thin ph-image" aria-hidden="true"></i><input type="file" accept="image/*" hidden></label>
-            <button type="button" class="mini crp" hidden aria-label="Recadrage automatique / photo d'origine" title="Recadrage automatique / photo d'origine"><i class="ph-thin ph-crop" aria-hidden="true"></i></button><button type="button" class="mini rot" hidden aria-label="Tourner" title="Tourner"><i class="ph-thin ph-arrow-clockwise" aria-hidden="true"></i></button><button type="button" class="mini rm" hidden aria-label="Retirer"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>
+            <button type="button" class="mini crp" hidden aria-label="Recadrer" title="Recadrer"><i class="ph-thin ph-crop" aria-hidden="true"></i></button><button type="button" class="mini rot" hidden aria-label="Tourner" title="Tourner"><i class="ph-thin ph-arrow-clockwise" aria-hidden="true"></i></button><button type="button" class="mini rm" hidden aria-label="Retirer"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>
           </div>
         </div>
         <div class="ph" data-side="verso">
@@ -225,7 +225,7 @@
           <div class="phbtns">
             <label class="mini" aria-label="Photographier"><i class="ph-thin ph-camera" aria-hidden="true"></i><input type="file" accept="image/*" capture="environment" hidden></label>
             <label class="mini" aria-label="Choisir une image"><i class="ph-thin ph-image" aria-hidden="true"></i><input type="file" accept="image/*" hidden></label>
-            <button type="button" class="mini crp" hidden aria-label="Recadrage automatique / photo d'origine" title="Recadrage automatique / photo d'origine"><i class="ph-thin ph-crop" aria-hidden="true"></i></button><button type="button" class="mini rot" hidden aria-label="Tourner" title="Tourner"><i class="ph-thin ph-arrow-clockwise" aria-hidden="true"></i></button><button type="button" class="mini rm" hidden aria-label="Retirer"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>
+            <button type="button" class="mini crp" hidden aria-label="Recadrer" title="Recadrer"><i class="ph-thin ph-crop" aria-hidden="true"></i></button><button type="button" class="mini rot" hidden aria-label="Tourner" title="Tourner"><i class="ph-thin ph-arrow-clockwise" aria-hidden="true"></i></button><button type="button" class="mini rm" hidden aria-label="Retirer"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>
           </div>
         </div>
       </div>
@@ -293,6 +293,28 @@
 <dialog id="viewer" class="viewer">
   <button class="close" data-close aria-label="Fermer"><i class="ph-thin ph-x" aria-hidden="true"></i></button>
   <div id="viewerBody"></div>
+</dialog>
+
+<!-- recadrage manuel -->
+<dialog id="cropDialog" class="cropdlg">
+  <div class="crop-head">
+    <b>Recadrer le billet</b>
+    <span class="hint">Fais glisser les 4 coins sur les bords du billet</span>
+  </div>
+  <div class="crop-stage" id="cropStage">
+    <div class="crop-wrap"><canvas id="cropCanvas"></canvas><svg id="cropSvg"></svg></div>
+  </div>
+  <div class="crop-tools">
+    <button type="button" class="btn" id="cropRotL" aria-label="Tourner à gauche"><i class="ph-thin ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
+    <button type="button" class="btn" id="cropRotR" aria-label="Tourner à droite"><i class="ph-thin ph-arrow-clockwise" aria-hidden="true"></i></button>
+    <button type="button" class="btn" id="cropAll"><i class="ph-thin ph-corners-out" aria-hidden="true"></i> Toute l'image</button>
+    <button type="button" class="btn" id="cropDetect" hidden><i class="ph-thin ph-magic-wand" aria-hidden="true"></i> Détecter les bords</button>
+  </div>
+  <div class="crop-foot">
+    <button type="button" class="btn" id="cropSkip">Garder sans recadrer</button>
+    <span class="grow"></span>
+    <button type="button" class="btn primary" id="cropOk">Valider</button>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" hidden></div>

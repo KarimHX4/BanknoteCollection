@@ -93,6 +93,17 @@ function findQuad(cv, src) {
   return candidates[0]?.pts || null;
 }
 
+/** Détecte les 4 coins du billet (pixels de l'image), ou null */
+export async function detectQuad(blob) {
+  const cv = await loadCV();
+  const im = await createImageBitmap(blob);
+  const k = Math.min(1, 900 / Math.max(im.width, im.height));
+  const small = canvasOf(Math.round(im.width * k), Math.round(im.height * k));
+  small.getContext('2d').drawImage(im, 0, 0, small.width, small.height); im.close?.();
+  const src = cv.imread(small);
+  try { const q = findQuad(cv, src); return q ? q.map(p => [p.x / k, p.y / k]) : null; } finally { src.delete(); }
+}
+
 /**
  * Recadre et redresse la photo d'un billet.
  * Renvoie { blob, cropped: bool } — le billet est toujours rendu à l'horizontale.
