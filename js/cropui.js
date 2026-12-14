@@ -67,10 +67,27 @@ const toBlob = c => new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
  */
 export async function cropEditor(blob, opts = {}) {
   const bm = await createImageBitmap(blob);
-  let src = Object.assign(document.createElement('canvas'), { width: bm.width, height: bm.height });
-  src.getContext('2d').drawImage(bm, 0, 0); bm.close?.();
+  let base = Object.assign(document.createElement('canvas'), { width: bm.width, height: bm.height });
+  base.getContext('2d').drawImage(bm, 0, 0); bm.close?.();
   const dlg = $('#cropDialog'), stage = $('#cropStage'), cv = $('#cropCanvas'), svg = $('#cropSvg');
-  let quad, scale = 1;
+  const loupe = $('#cropLoupe'), slider = $('#cropAngle'), angLabel = $('#cropAngleVal');
+  let angle = 0, src = base, quad, scale = 1;
+
+  // redressement fin : image tournée d'un angle quelconque, dans un cadre agrandi
+  const fineRotate = (c, deg) => {
+    if (!deg) return c;
+    const r = deg * Math.PI / 180, cos = Math.abs(Math.cos(r)), sin = Math.abs(Math.sin(r));
+    const o = Object.assign(document.createElement('canvas'), { width: Math.round(c.width * cos + c.height * sin), height: Math.round(c.width * sin + c.height * cos) });
+    const g = o.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, o.width, o.height);
+    g.translate(o.width / 2, o.height / 2); g.rotate(r); g.drawImage(c, -c.width / 2, -c.height / 2);
+    return o;
+  };
+  // passage d'un point entre l'image tournée (angle a) et l'image de base
+  const toBase = ([x, y], a, S) => { const r = -a * Math.PI / 180, dx = x - S.width / 2, dy = y - S.height / 2;
+    return [dx * Math.cos(r) - dy * Math.sin(r) + base.width / 2, dx * Math.sin(r) + dy * Math.cos(r) + base.height / 2]; };
+  const fromBase = ([x, y], a, S) => { const r = a * Math.PI / 180, dx = x - base.width / 2, dy = y - base.height / 2;
+    return [dx * Math.cos(r) - dy * Math.sin(r) + S.width / 2, dx * Math.sin(r) + dy * Math.cos(r) + S.height / 2]; };
+
   const reset = () => { const mx = src.width * 0.06, my = src.height * 0.06; quad = [[mx, my], [src.width - mx, my], [src.width - mx, src.height - my], [mx, src.height - my]]; };
   reset();
 
@@ -86,11 +103,43 @@ export async function cropEditor(blob, opts = {}) {
   const draw = () => {
     const P = quad.map(([x, y]) => [x * scale, y * scale]);
     const poly = P.map(p => p.join(',')).join(' ');
+    // grille d'aide pour le redressement
+    let grid = '';
+    for (let i = 1; i < 8; i++) {
+      const x = cv.width * i / 8, y = cv.height * i / 8;
+      grid += `<line x1="${x}" y1="0" x2="${x}" y2="${cv.height}"/><line x1="0" y1="${y}" x2="${cv.width}" y2="${y}"/>`;
+    }
     svg.innerHTML = `<defs><mask id="cm"><rect width="100%" height="100%" fill="white"/><polygon points="${poly}" fill="black"/></mask></defs>
-      <rect width="100%" height="100%" fill="rgba(0,0,0,.55)" mask="url(#cm)"/>
+      <g stroke="rgba(255,255,255,.22)" stroke-width="1" pointer-events="none">${grid}</g>
+      <rect width="100%" height="100%" fill="rgba(0,0,0,.5)" mask="url(#cm)" pointer-events="none"/>
       <polygon points="${poly}" fill="none" stroke="var(--gold)" stroke-width="2"/>
-      ${P.map((p, i) => `<circle data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="16" fill="rgba(214,179,106,.25)" stroke="var(--gold)" stroke-width="2.5"/>
+      ${P.map((p, i) => `<circle data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="16" fill="${i === drag ? 'rgba(214,179,106,.5)' : 'rgba(214,179,106,.25)'}" stroke="var(--gold)" stroke-width="2.5"/>
         <circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--gold)" pointer-events="none"/>`).join('')}`;
+  };
+
+  // loupe : agrandit la zone autour du coin déplacé (placée à l'opposé du doigt)
+  const ZOOM = 3, LS = 130;
+  loupe.width = loupe.height = LS * 2;   // net sur écran haute densité
+  const showLoupe = i => {
+    const [x, y] = quad[i];
+    const g = loupe.getContext('2d'), half = LS / ZOOM;   // demi-largeur de la zone, en pixels de la source vue à l'écran
+    const srcHalf = half / scale;
+    g.fillStyle = '#000'; g.fillRect(0, 0, LS * 2, LS * 2);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(src, x - srcHalf, y - srcHalf, srcHalf * 2, srcHalf * 2, 0, 0, LS * 2, LS * 2);
+    // bords du quadrilatère dans la loupe
+    const map = ([px, py]) => [(px - (x - srcHalf)) / (srcHalf * 2) * LS * 2, (py - (y - srcHalf)) / (srcHalf * 2) * LS * 2];
+    g.strokeStyle = '#d6b36a'; g.lineWidth = 3; g.beginPath();
+    quad.forEach((q, k) => { const [mx, my] = map(q); k ? g.lineTo(mx, my) : g.moveTo(mx, my); }); g.closePath(); g.stroke();
+    // réticule
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.beginPath();
+    g.moveTo(LS - 22, LS); g.lineTo(LS + 22, LS); g.moveTo(LS, LS - 22); g.lineTo(LS, LS + 22); g.stroke();
+    // position : dans le coin de l'écran opposé au point touché
+    const r = stage.getBoundingClientRect(), c = cv.getBoundingClientRect();
+    const sx = c.left + x * scale, sy = c.top + y * scale;
+    loupe.style.left = (sx < r.left + r.width / 2 ? r.right - LS - 10 : r.left + 10) - r.left + 'px';
+    loupe.style.top = (sy < r.top + LS + 40 ? r.bottom - LS - 10 : r.top + 10) - r.top + 'px';
+    loupe.hidden = false;
   };
 
   let drag = -1;
@@ -100,17 +149,28 @@ export async function cropEditor(blob, opts = {}) {
     // coin le plus proche (même si on ne touche pas exactement le cercle)
     let best = -1, bd = 1e9;
     quad.forEach((q, i) => { const d = dist(q, p) * scale; if (d < bd) { bd = d; best = i; } });
-    if (bd < 60) { drag = best; svg.setPointerCapture(e.pointerId); e.preventDefault(); }
+    if (bd < 60) { drag = best; svg.setPointerCapture(e.pointerId); e.preventDefault(); draw(); showLoupe(drag); }
   };
   svg.onpointermove = e => {
     if (drag < 0) return;
     const [x, y] = toImg(e);
     quad[drag] = [Math.min(Math.max(x, 0), src.width), Math.min(Math.max(y, 0), src.height)];
-    draw();
+    draw(); showLoupe(drag);
   };
-  svg.onpointerup = svg.onpointercancel = () => { drag = -1; };
+  svg.onpointerup = svg.onpointercancel = () => { drag = -1; loupe.hidden = true; draw(); };
 
-  const rotate = deg => { src = rotateCanvas(src, deg); reset(); layout(); };
+  const setAngle = a => {
+    const old = angle, oldSrc = src;
+    const qb = quad.map(p => toBase(p, old, oldSrc));
+    angle = a; src = fineRotate(base, angle);
+    quad = qb.map(p => fromBase(p, angle, src));
+    slider.value = angle; angLabel.textContent = (angle > 0 ? '+' : '') + angle.toLocaleString('fr-FR') + '°';
+    layout();
+  };
+  let raf = 0;
+  slider.oninput = () => { cancelAnimationFrame(raf); const v = +slider.value; raf = requestAnimationFrame(() => setAngle(v)); };
+  $('#cropAngleReset').onclick = () => setAngle(0);
+  const rotate = deg => { base = rotateCanvas(base, deg); angle = 0; src = base; slider.value = 0; angLabel.textContent = '0°'; reset(); layout(); };
   // remet les coins dans l'ordre HG, HD, BD, BG
   const reorder = () => {
     const s = quad.map(p => p[0] + p[1]), d = quad.map(p => p[1] - p[0]);
@@ -136,6 +196,7 @@ export async function cropEditor(blob, opts = {}) {
     $('#cropRotL').onclick = () => rotate(-90);
     $('#cropRotR').onclick = () => rotate(90);
     $('#cropAll').onclick = () => { quad = [[0, 0], [src.width, 0], [src.width, src.height], [0, src.height]]; draw(); };
+    slider.value = 0; angLabel.textContent = '0°'; loupe.hidden = true;
     const det = $('#cropDetect');
     det.hidden = !opts.detect;
     det.onclick = async () => {

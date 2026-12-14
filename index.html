@@ -298,12 +298,14 @@
 <!-- recadrage manuel -->
 <dialog id="cropDialog" class="cropdlg">
   <div class="crop-head">
-    <b>Recadrer le billet</b>
-    <span class="hint">Fais glisser les 4 coins sur les bords du billet</span>
+    <b>Recadrer et redresser</b>
+    <span class="hint">Redresse avec le curseur, puis fais glisser les 4 coins sur les bords du billet (une loupe apparaît)</span>
   </div>
   <div class="crop-stage" id="cropStage">
     <div class="crop-wrap"><canvas id="cropCanvas"></canvas><svg id="cropSvg"></svg></div>
+    <canvas id="cropLoupe" class="loupe" hidden></canvas>
   </div>
+  <div class="crop-angle"><i class="ph-thin ph-compass-tool" aria-hidden="true"></i><span>Redresser</span><input type="range" id="cropAngle" min="-45" max="45" step="0.5" value="0" aria-label="Angle de redressement"><b id="cropAngleVal">0°</b><button type="button" class="mini" id="cropAngleReset" title="Remettre à 0°">0°</button></div>
   <div class="crop-tools">
     <button type="button" class="btn" id="cropRotL" aria-label="Tourner à gauche"><i class="ph-thin ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
     <button type="button" class="btn" id="cropRotR" aria-label="Tourner à droite"><i class="ph-thin ph-arrow-clockwise" aria-hidden="true"></i></button>
