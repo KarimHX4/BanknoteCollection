@@ -144,39 +144,65 @@ async function rotate180(blob) {
  * forced : id d'écriture choisi par l'utilisateur. onStep(message) informe de l'étape en cours.
  */
 export async function readNote(blobs, { forced, onStep, onProgress } = {}) {
-  const runAll = async langs => { let t = ''; for (const b of blobs) t += '\n' + await ocr(b, onProgress, langs); return t; };
+  // images réduites pour l'OCR : bien plus rapide, et suffisant pour un billet recadré
+  blobs = await Promise.all(blobs.map(b => shrink(b, 1400)));
+  const runAll = async (langs, list = blobs) => { let t = ''; for (const b of list) t += '\n' + await ocr(b, onProgress, langs); return t; };
   if (forced && forced !== 'auto') {
     const sc = scriptById(forced);
     onStep?.(`Lecture (${sc.nom})…`);
     const text = await runAll(sc.langs);
     return { text, script: sc, match: matchText(text) };
   }
-  onStep?.('Lecture du texte latin…');
-  let text = await runAll('eng');
+  onStep?.('Lecture du texte…');
+  let flip = false;
+  let text = await ocr(blobs[0], onProgress, 'eng');
   let match = matchText(text);
-  const strong = match.candidates[0]?.score >= 12;
+  if (!match.candidates.length) {
+    // billet peut-être à l'envers : on essaie retourné
+    onStep?.('Lecture du billet retourné…');
+    const fl = await rotate180(blobs[0]);
+    const t2 = await ocr(fl, onProgress, 'eng');
+    const m2 = matchText(t2);
+    if (m2.candidates.length || vocabScore(t2) >= vocabScore(text) + 2.5) { flip = true; blobs[0] = fl; text = t2; match = m2; }
+  }
+  if (blobs[1]) { text += '\n' + await ocr(blobs[1], onProgress, 'eng'); match = matchText(text); }
+  if (match.candidates.length) return { text, script: scriptById('latin'), match, flip };
+  // rien en latin : détection de l'écriture, puis quelques écritures courantes
   onStep?.('Détection de l\'écriture…');
   const det = await detectScript(blobs[0]);
   const sc = det && scriptFromOsd(det.script);
-  if (sc && sc.id !== 'latin' && !(strong && det.conf < 1.5)) {
-    onStep?.(`Écriture détectée : ${sc.nom}. Lecture…`);
-    const t2 = await runAll(sc.langs);
-    const m2 = matchText(text + '\n' + t2);
-    text += '\n' + t2; match = m2;
-    return { text, script: sc, detected: det, match };
-  }
-  if (match.candidates.length) return { text, script: scriptById('latin'), detected: det, match };
-  // détection impossible et rien trouvé en latin : on essaie les écritures les plus courantes, une par une
-  const SWEEP = ['arabic', 'hans', 'jpn', 'kor', 'cyrillic', 'deva', 'hebrew', 'greek', 'thai', 'beng', 'hant', 'taml', 'geor', 'armn', 'ethi', 'mymr', 'khmr', 'laoo', 'sinh'];
-  for (const id of SWEEP) {
-    const sc2 = scriptById(id);
-    onStep?.(`Essai : ${sc2.nom}…`);
+  const tried = new Set();
+  const attempt = async sc2 => {
+    tried.add(sc2.id);
+    onStep?.(`Lecture (${sc2.nom})…`);
     const t2 = await runAll(sc2.langs);
     const m2 = matchText(t2);
-    if (m2.candidates.length) return { text: text + '\n' + t2, script: sc2, detected: det, match: { ...m2, annee: m2.annee || match.annee, valeur: m2.valeur || match.valeur } };
+    return m2.candidates.length ? { text: text + '\n' + t2, script: sc2, detected: det, flip, match: { ...m2, annee: m2.annee || match.annee, valeur: m2.valeur || match.valeur } } : null;
+  };
+  if (sc && sc.id !== 'latin') { const r = await attempt(sc); if (r) return r; }
+  for (const id of ['arabic', 'hans', 'cyrillic', 'jpn']) {
+    if (tried.has(id)) continue;
+    const r = await attempt(scriptById(id)); if (r) return r;
   }
-  return { text, script: scriptById('latin'), detected: det, match };
+  return { text, script: scriptById('latin'), detected: det, match, flip };
 }
+
+async function shrink(blob, max) {
+  const bm = await createImageBitmap(blob);
+  const k = Math.min(1, max / Math.max(bm.width, bm.height));
+  if (k === 1) { bm.close?.(); return blob; }
+  const c = Object.assign(document.createElement('canvas'), { width: Math.round(bm.width * k), height: Math.round(bm.height * k) });
+  c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); bm.close?.();
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+}
+function vocabScore(text) {
+  const vocab = orientVocab();
+  const toks = strip(text || '').split(' ').filter(Boolean);
+  return toks.filter(t => t.length >= 3 && vocab.has(t)).length * 10 + toks.filter(t => /^(1|2|5|25)0*$/.test(t) && t.length >= 2).length * 4;
+}
+
+/** Préchargement du lecteur latin (appelé quand on s'apprête à ajouter un billet) */
+export function warmOCR() { getWorker('eng').catch(() => {}); }
 
 // Index de mots-clés -> cibles
 let index = null;

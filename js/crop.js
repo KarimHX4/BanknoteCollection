@@ -2,7 +2,7 @@
 // OpenCV.js (lib/opencv) est chargé à la première utilisation.
 
 let cvP = null;
-function loadCV() {
+export function loadCV() {
   if (cvP) return cvP;
   cvP = new Promise((res, rej) => {
     const done = () => {
@@ -99,8 +99,8 @@ function findQuad(cv, src) {
  */
 export async function autoCrop(blob) {
   const cv = await loadCV();
-  const im = await imgFromBlob(blob);
-  const W = im.naturalWidth, H = im.naturalHeight;
+  const im = await createImageBitmap(blob);
+  const W = im.width, H = im.height;
   const k = Math.min(1, 900 / Math.max(W, H));
   const small = canvasOf(Math.round(W * k), Math.round(H * k));
   small.getContext('2d').drawImage(im, 0, 0, small.width, small.height);
@@ -123,6 +123,7 @@ export async function autoCrop(blob) {
     s.delete(); d.delete(); from.delete(); to.delete(); M.delete();
   } else out = full;
   out = landscape(out);
+  im.close?.();
   return { blob: await toBlob(out), cropped: !!quad };
 }
 

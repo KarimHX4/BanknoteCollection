@@ -3,8 +3,8 @@ import { db, uid, settings, saveSettings, loadImage, resize, blobToDataURL, data
 import { PAYS, DISPARUS, UNIONS, CONTS, flag, norm, CAT_LABEL, TYPE_LABEL, REF_LABEL,
   coverage, status, totals, missingList, searchCountries, inReference, noteOrigin, noteFlag, ICON } from './logic.js';
 import { initMap, paint, select as mapSelect, focus as mapFocus, setTipLabel } from './map.js';
-import { readNote, SCRIPTS, gemini, pickFlashModel, detectOrientation } from './recognize.js';
-import { autoCrop, rotateBlob } from './crop.js';
+import { readNote, SCRIPTS, gemini, pickFlashModel, warmOCR } from './recognize.js';
+import { autoCrop, rotateBlob, loadCV } from './crop.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -307,18 +307,26 @@ async function addPhoto(side, file) {
   phBusy(side, 'Recadrage…');
   try {
     const r = await autoCrop(base);
-    let out = r.blob;
-    phBusy(side, 'Mise à l\'endroit…');
-    const deg = await detectOrientation(out);           // texte à l'envers ou de côté ?
-    if (deg) out = await rotateBlob(out, deg);
-    setPhoto(side, out, undefined, { original: base, cropped: r.cropped, autoBlob: out });
+    setPhoto(side, r.blob, undefined, { original: base, cropped: r.cropped, autoBlob: r.blob });
     if (!r.cropped) toast('Bords du billet non trouvés : photo seulement mise à l\'horizontale');
   } catch (e) { console.warn(e); }
   phBusy(side, null);
 }
 async function fileToBlob(file) {
-  const img = await loadImage(file);
-  return resize(img, 1800, 0.86).blob();
+  // décodage directement à la taille voulue (bien plus rapide qu'un décodage pleine résolution d'une photo de 12 Mpx)
+  try {
+    const probe = await createImageBitmap(file);
+    const k = Math.min(1, 1800 / Math.max(probe.width, probe.height));
+    const w = Math.round(probe.width * k), h = Math.round(probe.height * k);
+    let bm = probe;
+    if (k < 1) { bm = await createImageBitmap(file, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }); probe.close?.(); }
+    const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    c.getContext('2d').drawImage(bm, 0, 0, w, h); bm.close?.();
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+  } catch (e) {
+    const img = await loadImage(file);
+    return resize(img, 1800, 0.86).blob();
+  }
 }
 
 async function openNoteForm(note, preset = {}) {
@@ -380,6 +388,10 @@ async function recognize(forced = 'auto') {
       onStep: m => { const e = $('#ocrStep'); if (e) e.textContent = m; const p = $('#ocrPct'); if (p) p.textContent = ''; },
       onProgress: p => { const e = $('#ocrPct'); if (e) e.textContent = Math.round(p * 100) + ' %'; },
     });
+    if (r.flip && photos.recto) {   // billet lu à l'envers : on remet la photo à l'endroit
+      const ph = photos.recto, b = await rotateBlob(ph.blob, 180);
+      setPhoto('recto', b, undefined, ph.original ? { original: ph.original, autoBlob: b, cropped: ph.cropped } : {});
+    }
     applyOcr(r.match, r.text, r.script);
   } catch (e) {
     console.error(e);
@@ -660,7 +672,8 @@ async function main() {
 
   // bouton +
   const fab = $('#fab');
-  $('#fabBtn').onclick = () => { fab.classList.toggle('open'); $('#fabMenu').hidden = !fab.classList.contains('open'); };
+  const warm = () => { warmOCR(); if (settings.autoCrop !== false) loadCV().catch(() => {}); };
+  $('#fabBtn').onclick = () => { fab.classList.toggle('open'); $('#fabMenu').hidden = !fab.classList.contains('open'); warm(); };
   const closeFab = () => { fab.classList.remove('open'); $('#fabMenu').hidden = true; };
   $('#manualAdd').onclick = () => { closeFab(); openNoteForm(null, currentCountry ? { pays: currentCountry } : {}); };
   $('#photoInput').onchange = e => { closeFab(); const f = e.target.files[0]; e.target.value = ''; if (f) openNoteForm(null, { photoFile: f }); };
@@ -711,7 +724,7 @@ async function main() {
     $$('input[type=file][capture]').forEach(inp => inp.addEventListener('click', async e => {
       e.preventDefault();
       try {
-        const r = await window.Capacitor.Plugins.Camera.takePhoto({ quality: 90, targetWidth: 2400, targetHeight: 2400, saveToGallery: false, correctOrientation: true });
+        const r = await window.Capacitor.Plugins.Camera.takePhoto({ quality: 85, targetWidth: 2000, targetHeight: 2000, saveToGallery: false, correctOrientation: true });
         const blob = await (await fetch(r.webPath)).blob();
         inp._handle?.(blob);
       } catch (err) {
@@ -733,6 +746,8 @@ async function main() {
   renderMap();
 
   if (navigator.storage?.persist) navigator.storage.persist().then(storageInfo);
+  // modules lourds (recadrage) préparés en arrière-plan, quand l'appli est au repos
+  (window.requestIdleCallback || (f => setTimeout(f, 2500)))(() => { if (settings.autoCrop !== false) loadCV().catch(() => {}); }, { timeout: 5000 });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 main();
