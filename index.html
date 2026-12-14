@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="lib/phosphor/thin.css">
 <script>
   // thème choisi (avant l'affichage, pour éviter un flash) — ?theme=xxx pour essayer
   (function () {
@@ -42,11 +43,11 @@
 </header>
 
 <nav class="tabs" id="tabs">
-  <button data-view="map" class="active"><span class="ico">🗺️</span><span>Carte</span></button>
-  <button data-view="countries"><span class="ico">📋</span><span>Pays</span></button>
-  <button data-view="missing"><span class="ico">🎯</span><span>Manquants <b id="missingBadge"></b></span></button>
-  <button data-view="collection"><span class="ico">💵</span><span>Collection</span></button>
-  <button data-view="settings"><span class="ico">⚙️</span><span>Réglages</span></button>
+  <button data-view="map" class="active"><span class="ico"><i class="ph-thin ph-globe-hemisphere-west" aria-hidden="true"></i></span><span>Carte</span></button>
+  <button data-view="countries"><span class="ico"><i class="ph-thin ph-list-bullets" aria-hidden="true"></i></span><span>Pays</span></button>
+  <button data-view="missing"><span class="ico"><i class="ph-thin ph-crosshair" aria-hidden="true"></i></span><span>Manquants <b id="missingBadge"></b></span></button>
+  <button data-view="collection"><span class="ico"><i class="ph-thin ph-money" aria-hidden="true"></i></span><span>Collection</span></button>
+  <button data-view="settings"><span class="ico"><i class="ph-thin ph-gear-six" aria-hidden="true"></i></span><span>Réglages</span></button>
 </nav>
 
 <main>
@@ -67,9 +68,9 @@
     <div class="mapwrap" id="mapwrap">
       <svg id="map" role="img" aria-label="Carte du monde de la collection"></svg>
       <div class="zoom">
-        <button id="zin" aria-label="Zoomer">＋</button>
-        <button id="zout" aria-label="Dézoomer">－</button>
-        <button id="zreset" aria-label="Vue complète">⤢</button>
+        <button id="zin" aria-label="Zoomer"><i class="ph-thin ph-plus" aria-hidden="true"></i></button>
+        <button id="zout" aria-label="Dézoomer"><i class="ph-thin ph-minus" aria-hidden="true"></i></button>
+        <button id="zreset" aria-label="Vue complète"><i class="ph-thin ph-arrows-out-simple" aria-hidden="true"></i></button>
       </div>
       <div class="tip" id="tip" hidden></div>
       <div class="maploading" id="mapLoading">Chargement de la carte…</div>
@@ -97,8 +98,8 @@
     <div class="missing-head">
       <p id="missingIntro"></p>
       <div class="actions">
-        <button class="btn" id="copyMissing">📋 Copier la liste</button>
-        <button class="btn" id="shareMissing">📤 Partager</button>
+        <button class="btn" id="copyMissing"><i class="ph-thin ph-copy" aria-hidden="true"></i> Copier la liste</button>
+        <button class="btn" id="shareMissing"><i class="ph-thin ph-share-network" aria-hidden="true"></i> Partager</button>
       </div>
     </div>
     <div id="missingList"></div>
@@ -127,7 +128,7 @@
     <div id="noteGrid" class="grid"></div>
     <div id="emptyCollection" class="empty" hidden>
       <p>Ta collection est vide pour l'instant.</p>
-      <p>Appuie sur <b>＋</b> pour photographier ou saisir ton premier billet.</p>
+      <p>Appuie sur <b>+</b> pour photographier ou saisir ton premier billet.</p>
     </div>
   </section>
 
@@ -168,10 +169,10 @@
       <h3>Sauvegarde</h3>
       <p class="hint">Les données restent dans ce navigateur. Exporte régulièrement une sauvegarde (et pour passer du téléphone à l'ordinateur).</p>
       <div class="actions wrap">
-        <button class="btn" id="exportJson">💾 Exporter (avec photos)</button>
-        <button class="btn" id="exportJsonLite">💾 Exporter (sans photos)</button>
-        <button class="btn" id="exportCsv">📊 Exporter en CSV</button>
-        <label class="btn">📂 Importer une sauvegarde<input type="file" id="importJson" accept=".json,application/json" hidden></label>
+        <button class="btn" id="exportJson"><i class="ph-thin ph-download-simple" aria-hidden="true"></i> Exporter (avec photos)</button>
+        <button class="btn" id="exportJsonLite"><i class="ph-thin ph-download-simple" aria-hidden="true"></i> Exporter (sans photos)</button>
+        <button class="btn" id="exportCsv"><i class="ph-thin ph-table" aria-hidden="true"></i> Exporter en CSV</button>
+        <label class="btn"><i class="ph-thin ph-upload-simple" aria-hidden="true"></i> Importer une sauvegarde<input type="file" id="importJson" accept=".json,application/json" hidden></label>
       </div>
       <p class="hint" id="storageInfo"></p>
     </div>
@@ -186,17 +187,17 @@
 <!-- bouton d'ajout -->
 <div class="fab" id="fab">
   <div class="fabmenu" id="fabMenu" hidden>
-    <label class="fabitem">📷 Photographier un billet<input type="file" id="photoInput" accept="image/*" capture="environment" hidden></label>
-    <label class="fabitem">🖼️ Importer des photos<input type="file" id="photoMulti" accept="image/*" multiple hidden></label>
-    <button class="fabitem" id="manualAdd">✍️ Saisie manuelle</button>
+    <label class="fabitem"><i class="ph-thin ph-camera" aria-hidden="true"></i> Photographier un billet<input type="file" id="photoInput" accept="image/*" capture="environment" hidden></label>
+    <label class="fabitem"><i class="ph-thin ph-images" aria-hidden="true"></i> Importer des photos<input type="file" id="photoMulti" accept="image/*" multiple hidden></label>
+    <button class="fabitem" id="manualAdd"><i class="ph-thin ph-pencil-simple-line" aria-hidden="true"></i> Saisie manuelle</button>
   </div>
-  <button class="fabbtn" id="fabBtn" aria-label="Ajouter un billet">＋</button>
+  <button class="fabbtn" id="fabBtn" aria-label="Ajouter un billet"><i class="ph-thin ph-plus" aria-hidden="true"></i></button>
 </div>
 
 <!-- panneau pays -->
 <aside class="sheet" id="countrySheet" hidden>
   <div class="sheet-inner">
-    <button class="close" data-close aria-label="Fermer">✕</button>
+    <button class="close" data-close aria-label="Fermer"><i class="ph-thin ph-x" aria-hidden="true"></i></button>
     <div id="countryBody"></div>
   </div>
 </aside>
@@ -206,24 +207,24 @@
   <form id="noteForm" method="dialog">
     <header class="dlg-head">
       <h2 id="noteTitle">Nouveau billet</h2>
-      <button type="button" class="close" data-cancel aria-label="Fermer">✕</button>
+      <button type="button" class="close" data-cancel aria-label="Fermer"><i class="ph-thin ph-x" aria-hidden="true"></i></button>
     </header>
     <div class="dlg-body">
       <div class="photos">
         <div class="ph" data-side="recto">
           <img alt="" hidden><span>Recto</span>
           <div class="phbtns">
-            <label class="mini">📷<input type="file" accept="image/*" capture="environment" hidden></label>
-            <label class="mini">🖼️<input type="file" accept="image/*" hidden></label>
-            <button type="button" class="mini rm" hidden>🗑️</button>
+            <label class="mini" aria-label="Photographier"><i class="ph-thin ph-camera" aria-hidden="true"></i><input type="file" accept="image/*" capture="environment" hidden></label>
+            <label class="mini" aria-label="Choisir une image"><i class="ph-thin ph-image" aria-hidden="true"></i><input type="file" accept="image/*" hidden></label>
+            <button type="button" class="mini rm" hidden aria-label="Retirer"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>
           </div>
         </div>
         <div class="ph" data-side="verso">
           <img alt="" hidden><span>Verso</span>
           <div class="phbtns">
-            <label class="mini">📷<input type="file" accept="image/*" capture="environment" hidden></label>
-            <label class="mini">🖼️<input type="file" accept="image/*" hidden></label>
-            <button type="button" class="mini rm" hidden>🗑️</button>
+            <label class="mini" aria-label="Photographier"><i class="ph-thin ph-camera" aria-hidden="true"></i><input type="file" accept="image/*" capture="environment" hidden></label>
+            <label class="mini" aria-label="Choisir une image"><i class="ph-thin ph-image" aria-hidden="true"></i><input type="file" accept="image/*" hidden></label>
+            <button type="button" class="mini rm" hidden aria-label="Retirer"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>
           </div>
         </div>
       </div>
@@ -289,7 +290,7 @@
 
 <!-- visionneuse -->
 <dialog id="viewer" class="viewer">
-  <button class="close" data-close aria-label="Fermer">✕</button>
+  <button class="close" data-close aria-label="Fermer"><i class="ph-thin ph-x" aria-hidden="true"></i></button>
   <div id="viewerBody"></div>
 </dialog>
 

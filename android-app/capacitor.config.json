@@ -2,5 +2,5 @@
   "appId": "fr.karimhx4.billets",
   "appName": "Billets du monde",
   "webDir": "www",
-  "android": { "backgroundColor": "#1d4636" }
+  "android": { "backgroundColor": "#0c1619" }
 }

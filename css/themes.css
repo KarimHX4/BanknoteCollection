@@ -6,6 +6,12 @@
 @font-face{font-family:"Cormorant";src:url(../fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Cormorant";src:url(../fonts/cormorant-garamond-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Cormorant";src:url(../fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(../fonts/playfair-display-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(../fonts/playfair-display-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(../fonts/playfair-display-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(../fonts/playfair-display-latin-600-italic.woff2) format("woff2");font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:"Jost";src:url(../fonts/jost-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Jost";src:url(../fonts/jost-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"IM Fell";src:url(../fonts/im-fell-english-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"IM Fell";src:url(../fonts/im-fell-english-latin-400-italic.woff2) format("woff2");font-style:italic;font-display:swap}
 @font-face{font-family:"Manrope";src:url(../fonts/manrope-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -30,28 +36,28 @@ html[data-theme=gravure]{
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cg fill='none' stroke='%23d6b36a' stroke-opacity='.13' stroke-width='.6'%3E%3Cpath d='M0 60 Q30 20 60 60 T120 60 T180 60 T240 60'/%3E%3Cpath d='M0 64 Q30 24 60 64 T120 64 T180 64 T240 64'/%3E%3Cpath d='M0 68 Q30 28 60 68 T120 68 T180 68 T240 68'/%3E%3Cpath d='M0 56 Q30 96 60 56 T120 56 T180 56 T240 56'/%3E%3Cpath d='M0 52 Q30 92 60 52 T120 52 T180 52 T240 52'/%3E%3Cpath d='M0 48 Q30 88 60 48 T120 48 T180 48 T240 48'/%3E%3C/g%3E%3C/svg%3E"),
     radial-gradient(120% 140% at 85% -20%, #1d3a40 0%, #0f2227 55%, #0a171b 100%);
   --headink:#efe5cc; --headaccent:#e2bf73; --headline:#d6b36a;
-  --serif:"Cormorant",Garamond,serif; --sans:"Manrope",system-ui,sans-serif;
+  --serif:"Playfair Display",Georgia,serif; --sans:"Jost",system-ui,sans-serif;
   color-scheme:dark;
 }
 [data-theme=gravure] body{background:
   radial-gradient(circle at 50% -10%, rgba(214,179,106,.06), transparent 50%),
   repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px), var(--paper)}
 [data-theme=gravure] .top{border-bottom:1px solid var(--headline);box-shadow:0 3px 0 -2px var(--headline)}
-[data-theme=gravure] .brand h1{font-size:1.55rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-variant:small-caps}
-[data-theme=gravure] .pnum{font-size:1.2rem;font-style:italic}
-[data-theme=gravure] .pnum strong{font-size:2.1rem;font-style:normal;font-weight:700}
+[data-theme=gravure] .brand h1{font-size:1.45rem;font-weight:600;letter-spacing:.01em}
+[data-theme=gravure] .pnum{font-size:1.1rem;font-style:italic}
+[data-theme=gravure] .pnum strong{font-size:2rem;font-style:normal;font-weight:500}
 [data-theme=gravure] .pbar{height:3px;background:rgba(214,179,106,.2)}
 [data-theme=gravure] .pbar>div{background:linear-gradient(90deg,#9c7a37,#f0d697,#b48c43)}
-[data-theme=gravure] h2,[data-theme=gravure] h3,[data-theme=gravure] .cont h4{letter-spacing:.04em;font-weight:600}
-[data-theme=gravure] .sec{font-size:1.5rem;text-align:center;font-style:italic}
-[data-theme=gravure] .sec::before,[data-theme=gravure] .sec::after{content:"❦";color:var(--gold);font-style:normal;margin:0 .6em;font-size:.9rem}
+[data-theme=gravure] h2,[data-theme=gravure] h3,[data-theme=gravure] .cont h4{letter-spacing:.01em;font-weight:500}
+[data-theme=gravure] .sec{font-size:1.35rem;text-align:center;font-style:italic;font-weight:500}
+[data-theme=gravure] .sec::before,[data-theme=gravure] .sec::after{content:"";display:inline-block;width:40px;height:1px;background:var(--gold);opacity:.6;vertical-align:middle;margin:0 .8em}
 [data-theme=gravure] .tabs{background:var(--paper);border-bottom-color:var(--line)}
-[data-theme=gravure] .tabs button{text-transform:uppercase;letter-spacing:.14em;font-size:.74rem}
+[data-theme=gravure] .tabs button{font-size:.92rem;letter-spacing:.02em}
 [data-theme=gravure] .tabs button.active{background:transparent;box-shadow:inset 0 -2px 0 var(--gold);color:var(--gold)}
 [data-theme=gravure] .card,[data-theme=gravure] .cont,[data-theme=gravure] .stat,[data-theme=gravure] .note,[data-theme=gravure] .crow,[data-theme=gravure] .mitem{
   border:1px solid var(--line);outline:1px solid rgba(214,179,106,.18);outline-offset:-5px}
 [data-theme=gravure] .stat b,[data-theme=gravure] .cont h4{color:var(--gold);font-family:var(--serif)}
-[data-theme=gravure] .stat b{font-size:2rem}
+[data-theme=gravure] .stat b{font-size:1.9rem;font-weight:500}
 [data-theme=gravure] .mapwrap{border-color:#3a4a45;box-shadow:inset 0 0 60px rgba(0,0,0,.6), var(--shadow)}
 [data-theme=gravure] .mapwrap::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:repeating-linear-gradient(0deg, rgba(214,179,106,.035) 0 1px, transparent 1px 4px)}
@@ -62,7 +68,7 @@ html[data-theme=gravure]{
 [data-theme=gravure] .seg{background:transparent;border:1px solid var(--line)}
 [data-theme=gravure] .seg button.on{background:var(--gold);color:#0c1619}
 [data-theme=gravure] .note .th{filter:sepia(.15) contrast(1.05)}
-[data-theme=gravure] .note .tx b{font-size:1.1rem}
+[data-theme=gravure] .note .tx b{font-size:1.05rem;font-weight:500}
 
 /* ================= 2. ATLAS — cartographie ancienne, sépia et vermillon ================= */
 html[data-theme=atlas]{
@@ -220,8 +226,11 @@ html[data-theme=album]{
 .themes span{display:block;padding:6px 9px;font-size:.85rem}
 .themes small{display:block;color:var(--ink2);font-size:.74rem}
 @media (max-width:760px){
-  [data-theme=gravure] .tabs button,[data-theme=album] .tabs button{letter-spacing:.02em;font-size:.62rem}
+  [data-theme=album] .tabs button{letter-spacing:.02em;font-size:.62rem}
+  [data-theme=gravure] .tabs button{font-size:.7rem}
   [data-theme=gravure] .tabs,[data-theme=album] .tabs,[data-theme=atlas] .tabs{background:var(--card)}
   [data-theme=gravure] .tabs button.active{box-shadow:none;background:var(--paper2)}
-  [data-theme=gravure] .brand h1,[data-theme=album] .brand h1{font-size:1.05rem}
+  [data-theme=album] .brand h1{font-size:1.05rem}
+  [data-theme=gravure] .brand h1{font-size:1.2rem}
 }
+[data-theme=gravure] .mitem .nm,[data-theme=gravure] .crow .nm{font-family:var(--serif);font-weight:500;font-size:1.02rem}

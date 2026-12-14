@@ -6,10 +6,11 @@ export const DISPARUS = new Map(REF.disparus.map(d => [d.id, d]));
 export const UNIONS = REF.unions;
 export const CONTS = REF.continents;
 
-export const flag = p => {
-  if (!p || !p.iso2 || p.iso2.length !== 2) return '🏳️';
-  return String.fromCodePoint(...[...p.iso2.toUpperCase()].map(c => 0x1f1a5 + c.charCodeAt(0)));
-};
+// drapeau dessiné (SVG local) ; icône neutre pour les entités sans drapeau ISO
+export const flag = p => (!p || !p.iso2 || p.iso2.length !== 2)
+  ? '<span class="fl fl-none"><i class="ph-thin ph-flag"></i></span>'
+  : `<span class="fl" style="background-image:url(lib/flags/${p.iso2.toLowerCase()}.svg)"></span>`;
+export const ICON = n => `<i class="ph-thin ph-${n}" aria-hidden="true"></i>`;
 export const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export const CAT_LABEL = { onu: 'ONU', obs: 'Observateur ONU', partiel: 'Reconnaissance limitée', terr: 'Territoire émetteur', dep: 'Territoire' };
@@ -27,8 +28,8 @@ export function noteOrigin(n) {
   return PAYS.get(n.pays)?.nom || '—';
 }
 export function noteFlag(n) {
-  if (n.type === 'disparu') return '🏛️';
-  if (n.type === 'fantaisie') return '🎭';
+  if (n.type === 'disparu') return '<span class="fl fl-none"><i class="ph-thin ph-bank"></i></span>';
+  if (n.type === 'fantaisie') return '<span class="fl fl-none"><i class="ph-thin ph-mask-happy"></i></span>';
   return flag(PAYS.get(n.pays));
 }
 

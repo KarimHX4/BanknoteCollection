@@ -1,7 +1,7 @@
 import { REF } from './data.js';
 import { db, uid, settings, saveSettings, loadImage, resize, blobToDataURL, dataURLToBlob } from './db.js';
 import { PAYS, DISPARUS, UNIONS, CONTS, flag, norm, CAT_LABEL, TYPE_LABEL, REF_LABEL,
-  coverage, status, totals, missingList, searchCountries, inReference, noteOrigin, noteFlag } from './logic.js';
+  coverage, status, totals, missingList, searchCountries, inReference, noteOrigin, noteFlag, ICON } from './logic.js';
 import { initMap, paint, select as mapSelect, focus as mapFocus, setTipLabel } from './map.js';
 import { readNote, SCRIPTS, gemini, pickFlashModel } from './recognize.js';
 
@@ -94,7 +94,7 @@ function renderCountries() {
 /* ================= manquants ================= */
 function missingHint(p, cov) {
   const bits = [];
-  if (p.sansBillet) bits.push('⚠️ ' + p.sansBillet);
+  if (p.sansBillet) bits.push('Attention : ' + p.sansBillet);
   else if (p.devises.length) bits.push('À chercher : ' + p.devises.map(d => d.nom).join(' ou ') + (p.anciennes.length ? ' (ou anciennes : ' + p.anciennes.slice(-2).map(d => d.nom).join(', ') + ')' : ''));
   if (p.union && !p.sansBillet) bits.push('Zone ' + UNIONS[p.union].nom.split(' (')[0] + ' : un billet rattaché à ce pays suffit');
   const ind = cov.get(p.id)?.indirect || [];
@@ -107,7 +107,7 @@ function renderMissing() {
   const T = totals(notes, settings);
   $('#missingIntro').innerHTML = miss.length
     ? `Il te manque <b>${miss.length}</b> pays sur ${T.total} pour compléter l'objectif « ${REF_LABEL[settings.ref]} ».`
-    : `🎉 Objectif atteint : tu as un billet de chacun des ${T.total} pays !`;
+    : `${ICON('confetti')} Objectif atteint : tu as un billet de chacun des ${T.total} pays !`;
   const groups = {};
   miss.forEach(p => (groups[p.cont] ||= []).push(p));
   $('#missingList').innerHTML = Object.keys(CONTS).filter(k => groups[k]).map(k => `
@@ -128,7 +128,7 @@ function missingText() {
 function noteCard(n, extra = '') {
   const sub = [n.valeur && (fmtN(n.valeur) + ' ' + (n.devise || '')), n.annee].filter(Boolean).join(' · ');
   return `<div class="note" data-note="${n.id}">
-    <div class="th" style="${n.thumb ? `background-image:url(${n.thumb})` : ''}">${n.thumb ? '' : '💵'}</div>
+    <div class="th" style="${n.thumb ? `background-image:url(${n.thumb})` : ''}">${n.thumb ? '' : ICON('money')}</div>
     <div class="tx"><b>${noteFlag(n)} ${esc(noteOrigin(n))}</b><small>${esc(sub || '—')}</small>
       ${n.type !== 'actuel' ? `<span class="tag">${TYPE_LABEL[n.type]}</span>` : ''}
       ${(n.quantite || 1) > 1 ? `<span class="tag x">×${n.quantite}</span>` : ''}
@@ -172,7 +172,7 @@ function openSheet(id, focusMap = true) {
   const c = cov.get(id) || { direct: [], indirect: [] };
   const st = status(p, cov, settings);
   const u = p.union && UNIONS[p.union];
-  const stTxt = { own: '✅ Possédé', ind: '◐ Couvert indirectement', miss: '❌ Manquant', out: 'Hors objectif' }[st];
+  const stTxt = { own: ICON('seal-check') + ' Possédé', ind: ICON('circle-half') + ' Couvert indirectement', miss: ICON('circle-dashed') + ' Manquant', out: 'Hors objectif' }[st];
   $('#countryBody').innerHTML = `
     <div class="ch"><span class="flag">${flag(p)}</span><div><h2>${esc(p.nom)}</h2><div class="hint">${esc(p.en)} · ${CONTS[p.cont]}</div></div></div>
     <dl class="kv">
@@ -184,8 +184,8 @@ function openSheet(id, focusMap = true) {
     ${p.sansBillet ? `<div class="info">${esc(p.sansBillet)}</div>` : ''}
     ${u ? `<div class="info">Membre de : <b>${esc(u.nom)}</b> (${u.membres.length} pays).${settings.union ? ' Un billet de la zone compte pour tous les membres (réglage).' : ' Rattache le billet au pays de ton choix.'}</div>` : ''}
     <div class="actions wrap" style="margin:10px 0">
-      <button class="btn primary" id="sheetAdd">＋ Ajouter un billet de ce pays</button>
-      <button class="btn" id="sheetMap">🗺️ Voir sur la carte</button>
+      <button class="btn primary" id="sheetAdd">${ICON('plus')} Ajouter un billet de ce pays</button>
+      <button class="btn" id="sheetMap">${ICON('map-trifold')} Voir sur la carte</button>
     </div>
     <h3>Mes billets (${c.direct.length})</h3>
     <div class="grid">${c.direct.map(n => noteCard(n)).join('') || '<p class="hint">Aucun billet pour l\'instant.</p>'}</div>
@@ -204,16 +204,16 @@ function formerFor(id) {
   const list = REF.disparus.filter(d => d.successeurs.includes(id));
   if (!list.length) return '';
   return `<h3>Entités historiques liées</h3><div class="actions wrap">${list.map(d =>
-    `<button class="btn" data-former="${d.id}">🏛️ ${esc(d.nom)} <small class="hint">${d.periode}</small></button>`).join('')}</div>`;
+    `<button class="btn" data-former="${d.id}">${ICON('bank')} ${esc(d.nom)} <small class="hint">${d.periode}</small></button>`).join('')}</div>`;
 }
 function openFormer(id) {
   const d = DISPARUS.get(id); currentCountry = null;
   const list = notes.filter(n => n.type === 'disparu' && n.disparu === id);
   $('#countryBody').innerHTML = `
-    <div class="ch"><span class="flag">🏛️</span><div><h2>${esc(d.nom)}</h2><div class="hint">${d.periode}${d.renomme ? ' · ancien nom du même État' : ' · entité disparue'}</div></div></div>
+    <div class="ch"><span class="flag"><span class="fl fl-none"><i class="ph-thin ph-bank"></i></span></span><div><h2>${esc(d.nom)}</h2><div class="hint">${d.periode}${d.renomme ? ' · ancien nom du même État' : ' · entité disparue'}</div></div></div>
     <p class="hint">${d.renomme ? 'Compte toujours pour' : settings.former ? 'Compte (réglage activé) pour' : 'Territoire aujourd\'hui couvert par'} :</p>
     <div class="actions wrap">${d.successeurs.map(s => `<button class="btn" data-pays="${s}">${flag(PAYS.get(s))} ${esc(PAYS.get(s)?.nom)}</button>`).join('')}</div>
-    <div class="actions" style="margin:12px 0"><button class="btn primary" id="sheetAdd">＋ Ajouter un billet de ${esc(d.nom)}</button></div>
+    <div class="actions" style="margin:12px 0"><button class="btn primary" id="sheetAdd">${ICON('plus')} Ajouter un billet de ${esc(d.nom)}</button></div>
     <h3>Mes billets (${list.length})</h3><div class="grid">${list.map(n => noteCard(n)).join('') || '<p class="hint">Aucun.</p>'}</div>`;
   $('#countrySheet').hidden = false;
   bindNoteCards($('#countryBody'));
@@ -229,7 +229,7 @@ async function openViewer(id) {
   const urls = [r, v].filter(Boolean).map(b => URL.createObjectURL(b));
   const p = PAYS.get(n.pays);
   const rows = [
-    ['Type', TYPE_LABEL[n.type]], ['Pays', p && n.type !== 'disparu' ? `${flag(p)} ${p.nom}` : ''],
+    ['Type', TYPE_LABEL[n.type]], ['Pays', p && n.type !== 'disparu' ? p.nom : ''],
     ['Valeur', n.valeur ? fmtN(n.valeur) + ' ' + (n.devise || '') : ''], ['Année', n.annee], ['Pick', n.pick], ['État', n.etat],
     ['N° de série', n.serie], ['Quantité', n.quantite > 1 ? n.quantite : ''], ['Acquis le', n.acqDate && new Date(n.acqDate).toLocaleDateString('fr-FR')],
     ['Provenance', n.acqSource], ['Prix', n.acqPrix && n.acqPrix + ' €'], ['Échange', n.aEchanger ? 'disponible' : ''], ['Remarques', n.remarques],
@@ -237,7 +237,7 @@ async function openViewer(id) {
   $('#viewerBody').innerHTML = `${urls.map(u => `<img src="${u}" alt="">`).join('') || '<p>Pas de photo</p>'}
     <div class="meta"><h2>${noteFlag(n)} ${esc(noteOrigin(n))}</h2>
       <dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-      <div class="actions wrap"><button class="btn" id="vEdit">✏️ Modifier</button><button class="btn" id="vDup">⧉ Dupliquer</button>
+      <div class="actions wrap"><button class="btn" id="vEdit">${ICON('pencil-simple')} Modifier</button><button class="btn" id="vDup">${ICON('copy')} Dupliquer</button>
       ${n.type !== 'fantaisie' && n.pays ? `<button class="btn" id="vCountry">Voir le pays</button>` : ''}</div></div>`;
   const dlg = $('#viewer'); dlg.showModal();
   const cleanup = () => urls.forEach(u => URL.revokeObjectURL(u));
@@ -262,7 +262,7 @@ function fillFormerSelect() {
 function setPays(id) {
   const p = PAYS.get(id);
   $('#fPays').value = p ? id : '';
-  $('#fPaysInput').value = p ? `${flag(p)} ${p.nom}` : '';
+  $('#fPaysInput').value = p ? p.nom : '';
   updateDeviseList();
 }
 function updateDeviseList() {
@@ -328,7 +328,7 @@ function addAnalyzeButton() {
   const box = $('#recog');
   if (photos.recto && box.hidden) {
     box.hidden = false;
-    box.innerHTML = `<div class="actions wrap"><button type="button" class="btn" id="runRecog">🔍 Reconnaître le billet</button>${scriptSelect()}</div>`;
+    box.innerHTML = `<div class="actions wrap"><button type="button" class="btn" id="runRecog">${ICON('scan')} Reconnaître le billet</button>${scriptSelect()}</div>`;
     $('#runRecog').onclick = () => recognize($('#fScript').value);
   }
 }
@@ -374,7 +374,7 @@ function applyGemini(r) {
   set('valeur', r.valeur); set('devise', r.devise); set('annee', r.annee); set('pick', r.pick); set('serie', r.serie);
   toggleTypeFields();
   const who = type === 'disparu' ? (DISPARUS.get(r.disparu)?.nom || r.disparu_nom) : type === 'fantaisie' ? r.fantaisie_nom : PAYS.get(r.pays_iso3)?.nom;
-  $('#recog').innerHTML = `✨ <b>${esc(who || '?')}</b> — ${esc([r.valeur, r.devise, r.annee].filter(Boolean).join(' '))}
+  $('#recog').innerHTML = `${ICON('sparkle')} <b>${esc(who || '?')}</b> — ${esc([r.valeur, r.devise, r.annee].filter(Boolean).join(' '))}
     <span class="hint">(${TYPE_LABEL[type]}, confiance ${Math.round((r.confiance || 0) * 100)} %)</span>
     <div class="hint">${esc(r.explication || '')}${r.banque ? ' · ' + esc(r.banque) : ''}</div>
     <div class="hint">Vérifie et corrige si besoin avant d'enregistrer.</div>`;
@@ -387,18 +387,18 @@ function applyOcr(m, text, script) {
   if (m.valeur && !f.valeur.value) f.valeur.value = m.valeur;
   const btns = [];
   for (const c of m.candidates) {
-    if (c.kind === 'pays') btns.push({ label: `${flag(PAYS.get(c.id))} ${PAYS.get(c.id).nom}`, act: () => { if ($('#fType').value === 'disparu') $('#fType').value = 'actuel'; setPays(c.id); toggleTypeFields(); } });
-    if (c.kind === 'disparu') btns.push({ label: `🏛️ ${DISPARUS.get(c.id).nom}`, act: () => { $('#fType').value = 'disparu'; $('#fDisparu').value = c.id; setPays(DISPARUS.get(c.id).successeurs[0]); toggleTypeFields(); } });
-    if (c.kind === 'union') for (const id of UNIONS[c.id].membres) btns.push({ label: `${flag(PAYS.get(id))} ${PAYS.get(id).nom}`, act: () => { setPays(id); toggleTypeFields(); } });
+    if (c.kind === 'pays') btns.push({ html: `${flag(PAYS.get(c.id))} ${esc(PAYS.get(c.id).nom)}`, act: () => { if ($('#fType').value === 'disparu') $('#fType').value = 'actuel'; setPays(c.id); toggleTypeFields(); } });
+    if (c.kind === 'disparu') btns.push({ html: `<span class="fl fl-none"><i class="ph-thin ph-bank"></i></span> ${esc(DISPARUS.get(c.id).nom)}`, act: () => { $('#fType').value = 'disparu'; $('#fDisparu').value = c.id; setPays(DISPARUS.get(c.id).successeurs[0]); toggleTypeFields(); } });
+    if (c.kind === 'union') for (const id of UNIONS[c.id].membres) btns.push({ html: `${flag(PAYS.get(id))} ${esc(PAYS.get(id).nom)}`, act: () => { setPays(id); toggleTypeFields(); } });
   }
   if (btns.length && !$('#fPays').value) btns[0].act();
   guessCurrency(text);
   const snippet = text.replace(/\s+/g, ' ').trim().slice(0, 140);
   const scr = script && script.id !== 'latin' ? ` <span class="hint">(écriture : ${esc(script.nom)})</span>` : '';
   box.innerHTML = (btns.length
-    ? `🔎 Pays détecté${scr} — le premier est appliqué, touche le bon si besoin :<div class="sugg">${btns.slice(0, 10).map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'best' : ''}">${esc(b.label)}</button>`).join('')}</div>`
+    ? `${ICON('magnifying-glass')} Pays détecté${scr} — le premier est appliqué, touche le bon si besoin :<div class="sugg">${btns.slice(0, 10).map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'best' : ''}">${b.html}</button>`).join('')}</div>`
     : `Aucun pays reconnu${scr}${snippet ? ` dans le texte lu (« ${esc(snippet)}… »)` : ''}. Choisis le pays à la main, ou relance en indiquant l'écriture du billet${settings.geminiKey ? '' : ' (ou ajoute une clé Gemini gratuite dans Réglages)'}.`)
-    + `<div class="actions wrap" style="margin-top:8px">${scriptSelect()}<button type="button" class="btn" id="rerunRecog">↻ Relire</button></div>`;
+    + `<div class="actions wrap" style="margin-top:8px">${scriptSelect()}<button type="button" class="btn" id="rerunRecog">${ICON('arrow-clockwise')} Relire</button></div>`;
   $('#rerunRecog').onclick = () => recognize($('#fScript').value);
   $$('#recog .sugg button').forEach(b => b.onclick = () => {
     btns[+b.dataset.i].act(); $$('#recog .sugg button').forEach(x => x.classList.toggle('best', x === b));
@@ -470,8 +470,8 @@ function combo(input, listEl, onPick, withFormer) {
   let hl = -1, items = [];
   const close = () => { listEl.hidden = true; hl = -1; };
   const draw = () => {
-    items = searchCountries(input.value.replace(/^\p{RI}{2}\s*/u, ''), 12, withFormer);
-    listEl.innerHTML = items.map((r, i) => `<li data-i="${i}" class="${i === hl ? 'hl' : ''}">${r.kind === 'pays' ? flag(r.item) : '🏛️'} ${esc(r.item.nom)}<small>${r.kind === 'pays' ? CAT_LABEL[r.item.cat] : 'disparu'}</small></li>`).join('');
+    items = searchCountries(input.value, 12, withFormer);
+    listEl.innerHTML = items.map((r, i) => `<li data-i="${i}" class="${i === hl ? 'hl' : ''}">${r.kind === 'pays' ? flag(r.item) : '<span class=\"fl fl-none\"><i class=\"ph-thin ph-bank\"></i></span>'} ${esc(r.item.nom)}<small>${r.kind === 'pays' ? CAT_LABEL[r.item.cat] : 'disparu'}</small></li>`).join('');
     listEl.hidden = !items.length;
     $$('li', listEl).forEach(li => li.onmousedown = ev => { ev.preventDefault(); onPick(items[+li.dataset.i]); close(); });
   };
@@ -576,9 +576,9 @@ function bindSettings() {
     const st = $('#sKeyStatus'); st.textContent = 'Test…';
     try {
       const m = await pickFlashModel($('#sKey').value.trim());
-      st.textContent = m ? `✅ Clé valide. Modèle le plus récent disponible : ${m}` : '✅ Clé valide';
+      st.textContent = m ? `Clé valide. Modèle le plus récent disponible : ${m}` : 'Clé valide';
       if (m && !$('#sModel').value) { $('#sModel').value = m; settings.geminiModel = m; saveSettings(); }
-    } catch (e) { st.textContent = '❌ ' + e.message; }
+    } catch (e) { st.textContent = 'Erreur : ' + e.message; }
   };
   $('#exportJson').onclick = () => exportJson(true);
   $('#exportJsonLite').onclick = () => exportJson(false);
@@ -596,7 +596,7 @@ async function storageInfo() {
   const persisted = await navigator.storage.persisted?.();
   const { usage, quota } = await navigator.storage.estimate();
   $('#storageInfo').textContent = `Espace utilisé : ${(usage / 1e6).toFixed(1)} Mo sur ${(quota / 1e9).toFixed(1)} Go disponibles. ` +
-    (persisted ? 'Stockage protégé contre l\'effacement automatique ✔' : 'Le navigateur peut effacer les données si l\'espace manque : installe l\'appli et exporte des sauvegardes.');
+    (persisted ? 'Stockage protégé contre l\'effacement automatique.' : 'Le navigateur peut effacer les données si l\'espace manque : installe l\'appli et exporte des sauvegardes.');
 }
 
 /* ================= démarrage ================= */
