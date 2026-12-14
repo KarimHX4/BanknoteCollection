@@ -1,5 +1,5 @@
 // Service worker : fonctionnement hors ligne (coquille de l'appli + carte)
-const VERSION = 'bdm-v2';
+const VERSION = 'bdm-v3';
 const SHELL = ['./', 'index.html', 'css/style.css', 'css/themes.css', 'js/app.js', 'js/db.js', 'js/logic.js', 'js/map.js', 'js/recognize.js',
   'js/data.js', 'lib/d3.min.js', 'lib/topojson-client.min.js', 'data/world.json', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL))); self.skipWaiting(); });

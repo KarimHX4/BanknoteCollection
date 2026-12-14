@@ -44,7 +44,7 @@ export const db = {
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const DEFAULTS = {
-  ref: 'onu_obs', noOwn: false, former: false, union: false, fantasy: false,
+  theme: 'gravure', ref: 'onu_obs', noOwn: false, former: false, union: false, fantasy: false,
   mapMode: 'all', geminiKey: '', geminiModel: 'gemini-3.8-flash',
 };
 export const settings = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('bdm-settings') || '{}'));
