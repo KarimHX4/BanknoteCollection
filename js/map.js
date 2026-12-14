@@ -3,26 +3,32 @@
 import { PAYS } from './logic.js';
 
 let svg, g, zoom, paths, dots, projection, pathGen, onClick, tipEl, wrap;
-let currentK = 1;
+let currentK = 1, MAP_W = 960, MAP_H = 500;
 
 export async function initMap(el, { onSelect, tip }) {
   svg = d3.select(el); onClick = onSelect; tipEl = tip; wrap = el.parentElement;
   const topo = await (await fetch('data/world.json')).json();
   const fc = topojson.feature(topo, topo.objects.countries);
-  const W = 960, H = 500;
-  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'xMidYMid meet');
-  projection = d3.geoNaturalEarth1().fitExtent([[6, 6], [W - 6, H - 6]], { type: 'Sphere' });
+  const feats0 = fc.features.filter(f => PAYS.has(f.id));
+  // cadrage sur les terres (sans l'Antarctique) : plus de place pour les pays
+  const W = 960;
+  projection = d3.geoNaturalEarth1().fitWidth(W - 12, { type: 'FeatureCollection', features: feats0 });
   pathGen = d3.geoPath(projection);
+  const [[, by0], [, by1]] = pathGen.bounds({ type: 'FeatureCollection', features: feats0 });
+  projection.translate([projection.translate()[0] + 6, projection.translate()[1] - by0 + 6]);
+  const H = Math.ceil(by1 - by0 + 12);
+  MAP_W = W; MAP_H = H;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'xMidYMid meet').style('aspect-ratio', `${W} / ${H}`);
 
   const defs = svg.append('defs');
   const pat = defs.append('pattern').attr('id', 'hatch').attr('patternUnits', 'userSpaceOnUse')
     .attr('width', 4).attr('height', 4).attr('patternTransform', 'rotate(45)');
   pat.append('rect').attr('width', 4).attr('height', 4).style('fill', 'var(--miss)');
-  pat.append('rect').attr('width', 2).attr('height', 4).style('fill', 'var(--green2)').attr('opacity', .55);
+  pat.append('rect').attr('width', 2).attr('height', 4).style('fill', 'var(--own)').attr('opacity', .55);
 
   g = svg.append('g');
-  g.append('path').attr('d', pathGen({ type: 'Sphere' })).attr('fill', 'transparent');
-  const feats = fc.features.filter(f => PAYS.has(f.id));
+  g.append('rect').attr('width', W).attr('height', H).attr('fill', 'transparent');
+  const feats = feats0;
   paths = g.append('g').selectAll('path').data(feats).join('path')
     .attr('class', 'c miss').attr('d', pathGen);
 
@@ -45,7 +51,7 @@ export async function initMap(el, { onSelect, tip }) {
     .on('mousemove', (e, d) => showTip(e, d.id))
     .on('mouseleave', () => { tipEl.hidden = true; });
 
-  zoom = d3.zoom().scaleExtent([1, 60]).translateExtent([[-100, -50], [W + 100, H + 50]])
+  zoom = d3.zoom().scaleExtent([1, 60]).translateExtent([[-100, -60], [W + 100, H + 60]])
     .on('zoom', e => {
       g.attr('transform', e.transform); currentK = e.transform.k;
       dots.attr('r', 2.6 / Math.sqrt(currentK) + 0.4 / currentK);
@@ -92,7 +98,7 @@ export function focus(id) {
     b = [[d.xy[0] - 8, d.xy[1] - 6], [d.xy[0] + 8, d.xy[1] + 6]];
   }
   const [[x0, y0], [x1, y1]] = b;
-  const k = Math.max(1, Math.min(20, 0.6 / Math.max((x1 - x0) / 960, (y1 - y0) / 500)));
-  const t = d3.zoomIdentity.translate(480, 250).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  const k = Math.max(1, Math.min(20, 0.6 / Math.max((x1 - x0) / MAP_W, (y1 - y0) / MAP_H)));
+  const t = d3.zoomIdentity.translate(MAP_W / 2, MAP_H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
   svg.transition().duration(600).call(zoom.transform, t);
 }

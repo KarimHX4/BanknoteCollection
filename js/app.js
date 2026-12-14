@@ -3,7 +3,7 @@ import { db, uid, settings, saveSettings, loadImage, resize, blobToDataURL, data
 import { PAYS, DISPARUS, UNIONS, CONTS, flag, norm, CAT_LABEL, TYPE_LABEL, REF_LABEL,
   coverage, status, totals, missingList, searchCountries, inReference, noteOrigin, noteFlag } from './logic.js';
 import { initMap, paint, select as mapSelect, focus as mapFocus, setTipLabel } from './map.js';
-import { ocr, matchText, gemini, pickFlashModel } from './recognize.js';
+import { readNote, SCRIPTS, gemini, pickFlashModel } from './recognize.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -322,20 +322,22 @@ async function openNoteForm(note, preset = {}) {
   if (note && !note.photos?.recto) { /* rien */ }
   addAnalyzeButton();
 }
+const scriptSelect = () => `<select id="fScript" title="Écriture du billet"><option value="auto">Écriture : détection auto</option>${
+  SCRIPTS.map(x => `<option value="${x.id}">${x.nom}</option>`).join('')}</select>`;
 function addAnalyzeButton() {
   const box = $('#recog');
   if (photos.recto && box.hidden) {
     box.hidden = false;
-    box.innerHTML = `<button type="button" class="btn" id="runRecog">🔍 Reconnaître le billet à partir de la photo</button>`;
-    $('#runRecog').onclick = recognize;
+    box.innerHTML = `<div class="actions wrap"><button type="button" class="btn" id="runRecog">🔍 Reconnaître le billet</button>${scriptSelect()}</div>`;
+    $('#runRecog').onclick = () => recognize($('#fScript').value);
   }
 }
 
-async function recognize() {
+async function recognize(forced = 'auto') {
   const box = $('#recog'); box.hidden = false;
   const blobs = [photos.recto?.blob, photos.verso?.blob].filter(Boolean);
   if (!blobs.length) return;
-  if (settings.geminiKey) {
+  if (settings.geminiKey && forced === 'auto') {
     box.innerHTML = '<span class="spin"></span>Identification par Gemini…';
     try {
       const r = await gemini(blobs, settings.geminiKey, settings.geminiModel, m => { settings.geminiModel = m; saveSettings(); $('#sModel').value = m; });
@@ -344,13 +346,17 @@ async function recognize() {
       box.innerHTML = `Gemini indisponible (${esc(e.message.slice(0, 120))}). Passage à la lecture du texte…`;
     }
   }
-  box.innerHTML = '<span class="spin"></span>Lecture du texte du billet (OCR)… <span id="ocrPct"></span>';
+  box.innerHTML = '<span class="spin"></span><span id="ocrStep">Lecture du texte…</span> <span id="ocrPct"></span>';
   try {
-    let text = await ocr(blobs[0], p => { const e = $('#ocrPct'); if (e) e.textContent = Math.round(p * 100) + ' %'; });
-    if (blobs[1]) text += '\n' + await ocr(blobs[1]);
-    applyOcr(matchText(text), text);
+    const r = await readNote(blobs, {
+      forced,
+      onStep: m => { const e = $('#ocrStep'); if (e) e.textContent = m; const p = $('#ocrPct'); if (p) p.textContent = ''; },
+      onProgress: p => { const e = $('#ocrPct'); if (e) e.textContent = Math.round(p * 100) + ' %'; },
+    });
+    applyOcr(r.match, r.text, r.script);
   } catch (e) {
-    box.innerHTML = 'Reconnaissance impossible : ' + esc(e.message) + '. Saisis les informations à la main.';
+    console.error(e);
+    box.innerHTML = 'Reconnaissance impossible : ' + esc(e.message || e) + '. Saisis les informations à la main.';
   }
 }
 
@@ -374,7 +380,7 @@ function applyGemini(r) {
     <div class="hint">Vérifie et corrige si besoin avant d'enregistrer.</div>`;
 }
 
-function applyOcr(m, text) {
+function applyOcr(m, text, script) {
   const box = $('#recog');
   const f = form.elements;
   if (m.annee && !f.annee.value) f.annee.value = m.annee;
@@ -388,9 +394,12 @@ function applyOcr(m, text) {
   if (btns.length && !$('#fPays').value) btns[0].act();
   guessCurrency(text);
   const snippet = text.replace(/\s+/g, ' ').trim().slice(0, 140);
-  box.innerHTML = btns.length
-    ? `🔎 Pays détecté par le texte : choisis le bon (le premier est appliqué) :<div class="sugg">${btns.slice(0, 10).map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'best' : ''}">${esc(b.label)}</button>`).join('')}</div>`
-    : `Aucun pays reconnu dans le texte lu${snippet ? ` (« ${esc(snippet)}… »)` : ''}. Choisis le pays à la main${settings.geminiKey ? '' : ', ou ajoute une clé Gemini gratuite dans les Réglages pour une reconnaissance visuelle'}.`;
+  const scr = script && script.id !== 'latin' ? ` <span class="hint">(écriture : ${esc(script.nom)})</span>` : '';
+  box.innerHTML = (btns.length
+    ? `🔎 Pays détecté${scr} — le premier est appliqué, touche le bon si besoin :<div class="sugg">${btns.slice(0, 10).map((b, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'best' : ''}">${esc(b.label)}</button>`).join('')}</div>`
+    : `Aucun pays reconnu${scr}${snippet ? ` dans le texte lu (« ${esc(snippet)}… »)` : ''}. Choisis le pays à la main, ou relance en indiquant l'écriture du billet${settings.geminiKey ? '' : ' (ou ajoute une clé Gemini gratuite dans Réglages)'}.`)
+    + `<div class="actions wrap" style="margin-top:8px">${scriptSelect()}<button type="button" class="btn" id="rerunRecog">↻ Relire</button></div>`;
+  $('#rerunRecog').onclick = () => recognize($('#fScript').value);
   $$('#recog .sugg button').forEach(b => b.onclick = () => {
     btns[+b.dataset.i].act(); $$('#recog .sugg button').forEach(x => x.classList.toggle('best', x === b));
   });
@@ -487,7 +496,18 @@ function showView(v) {
 }
 
 /* ================= export / import ================= */
-function download(name, data, type) {
+const NATIVE = !!window.Capacitor?.isNativePlatform?.();
+async function download(name, data, type) {
+  if (NATIVE) {
+    // appli Android : écriture dans Documents puis feuille de partage (Drive, mail, Fichiers…)
+    try {
+      const { Filesystem, Share } = window.Capacitor.Plugins;
+      const r = await Filesystem.writeFile({ path: name, data, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true });
+      toast('Enregistré dans Documents/' + name);
+      await Share.share({ title: name, files: [r.uri] }).catch(() => {});
+    } catch (e) { alert('Export impossible : ' + e.message); }
+    return;
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type }));
   a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -521,7 +541,27 @@ async function importJson(file) {
 }
 
 /* ================= réglages ================= */
+const THEMES = [
+  ['classique', 'Classique', 'Vert billet, crème', ['#1d4636', '#f5f0e3', '#2f7d5b', '#b8892b']],
+  ['gravure', 'Gravure', 'Taille-douce, nuit et or', ['#0c1619', '#14242a', '#d4ad5f', '#efe5cc']],
+  ['atlas', 'Atlas ancien', 'Parchemin et vermillon', ['#dcc79c', '#ecdfc1', '#b4583e', '#3a2a18']],
+  ['epure', 'Épuré', 'Moderne, clair ou sombre', ['#ffffff', '#f6f7f9', '#4f46e5', '#0f172a']],
+  ['album', 'Album', 'Timbres et tampons', ['#1b2539', '#f3eee4', '#2a6f6b', '#c9472b']],
+];
+function renderThemePicker() {
+  const cur = document.documentElement.dataset.theme;
+  $('#themePicker').innerHTML = THEMES.map(([id, nom, desc, c]) => `<button data-theme-id="${id}" class="${id === cur ? 'on' : ''}">
+    <div class="sw4">${c.map(x => `<i style="background:${x}"></i>`).join('')}</div><span>${nom}<small>${desc}</small></span></button>`).join('');
+  $$('#themePicker button').forEach(b => b.onclick = () => {
+    settings.theme = b.dataset.themeId; saveSettings();
+    document.documentElement.dataset.theme = settings.theme;
+    const meta = document.querySelector('meta[name=theme-color]');
+    meta.content = { classique: '#1d4636', gravure: '#0c1619', atlas: '#dcc79c', epure: '#f6f7f9', album: '#1b2539' }[settings.theme];
+    renderThemePicker();
+  });
+}
 function bindSettings() {
+  renderThemePicker();
   const map = { sRef: 'ref', sNoOwn: 'noOwn', sFormer: 'former', sUnion: 'union', sFantasy: 'fantasy', sKey: 'geminiKey', sModel: 'geminiModel' };
   for (const [elId, key] of Object.entries(map)) {
     const el = $('#' + elId);

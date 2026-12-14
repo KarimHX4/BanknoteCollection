@@ -85,6 +85,43 @@ KW = {
  'TWN': ['CENTRAL BANK OF CHINA','中央銀行','TAIWAN'], 'ISR': ['BANK OF ISRAEL','SHEQALIM'],
  'IRN': ['BANK MARKAZI','CENTRAL BANK OF THE ISLAMIC REPUBLIC OF IRAN','RIALS'],
 }
+
+# Inscriptions en écritures non latines (banques centrales, noms de pays tels qu'imprimés)
+NATIVE = {
+ 'RUS':['БАНК РОССИИ','БИЛЕТ БАНКА РОССИИ','РОССИЯ'], 'UKR':['УКРАЇНА','НАЦІОНАЛЬНИЙ БАНК УКРАЇНИ','ГРИВЕНЬ'],
+ 'BLR':['НАЦЫЯНАЛЬНЫ БАНК','БЕЛАРУСЬ','РЭСПУБЛІКІ БЕЛАРУСЬ'], 'BGR':['БЪЛГАРСКА НАРОДНА БАНКА','БЪЛГАРИЯ'],
+ 'SRB':['НАРОДНА БАНКА СРБИЈЕ','СРБИЈА'], 'MKD':['НАРОДНА БАНКА НА РЕПУБЛИКА','МАКЕДОНИЈА','ДЕНАРИ'],
+ 'BIH':['ЦЕНТРАЛНА БАНКА БОСНЕ','БОСНЕ И ХЕРЦЕГОВИНЕ'], 'MNG':['МОНГОЛБАНК','МОНГОЛ БАНК','ТӨГРӨГ'],
+ 'KAZ':['ҚАЗАҚСТАН','ҰЛТТЫҚ БАНКІ','ТЕҢГЕ'], 'KGZ':['КЫРГЫЗ БАНКЫ','КЫРГЫЗСТАН'], 'TJK':['БОНКИ МИЛЛИИ','ТОҶИКИСТОН','СОМОНӢ'],
+ 'TKM':['TÜRKMENISTANYŇ MERKEZI BANKY'], 'UZB':["O'ZBEKISTON",'ЎЗБЕКИСТОН'], 'AZE':['AZƏRBAYCAN'],
+ 'TRF':[],
+ 'GRC':['ΤΡΑΠΕΖΑ ΤΗΣ ΕΛΛΑΔΟΣ','ΕΛΛΑΣ','ΔΡΑΧΜΑΙ','ΔΡΑΧΜΕΣ'], 'CYP':['ΚΥΠΡΙΑΚΗ ΔΗΜΟΚΡΑΤΙΑ','ΚΕΝΤΡΙΚΗ ΤΡΑΠΕΖΑ ΤΗΣ ΚΥΠΡΟΥ'],
+ 'ISR':['בנק ישראל','ישראל','שקלים'],
+ 'CHN':['中国人民银行','中國人民銀行','人民币','中华人民共和国'], 'TWN':['中華民國','臺灣銀行','台灣銀行','中央銀行'],
+ 'HKG':['香港','滙豐銀行','渣打銀行','中國銀行香港'], 'MAC':['澳門','大西洋銀行','澳門幣'],
+ 'JPN':['日本銀行','日本銀行券','日本国'], 'KOR':['한국은행','대한민국'], 'PRK':['조선중앙은행','조선민주주의인민공화국'],
+ 'THA':['ธนาคารแห่งประเทศไทย','รัฐบาลไทย','บาท','ประเทศไทย'], 'LAO':['ທະນາຄານແຫ່ງ','ລາວ','ກີບ'],
+ 'KHM':['ធនាគារជាតិនៃកម្ពុជា','កម្ពុជា','រៀល'], 'MMR':['မြန်မာ','ဗဟိုဘဏ်','ကျပ်'],
+ 'IND':['भारतीय रिज़र्व बैंक','भारतीय रिजर्व बैंक','रुपये','रुपए','भारत'], 'NPL':['नेपाल राष्ट्र बैंक','नेपाल','रुपैयाँ'],
+ 'BGD':['বাংলাদেশ ব্যাংক','বাংলাদেশ','টাকা'], 'LKA':['ශ්‍රී ලංකා මහ බැංකුව','ශ්‍රී ලංකා','ரூபாய்','இலங்கை'],
+ 'PAK':['اسٹیٹ بینک آف پاکستان','پاکستان'], 'AFG':['د افغانستان بانک','افغانستان'],
+ 'IRN':['بانک مرکزی','جمهوری اسلامی ایران','ایران'], 'IRQ':['البنك المركزي العراقي','العراق'],
+ 'SAU':['مؤسسة النقد العربي السعودي','البنك المركزي السعودي','المملكة العربية السعودية'], 'EGY':['البنك المركزي المصري','مصر'],
+ 'JOR':['البنك المركزي الأردني','الأردن','الاردن'], 'LBN':['مصرف لبنان','لبنان'], 'SYR':['مصرف سورية المركزي','سورية','سوريا'],
+ 'LBY':['مصرف ليبيا المركزي','ليبيا'], 'YEM':['البنك المركزي اليمني','اليمن'], 'OMN':['البنك المركزي العماني','عمان'],
+ 'ARE':['مصرف الإمارات العربية المتحدة المركزي','الإمارات العربية المتحدة'], 'QAT':['مصرف قطر المركزي','قطر'],
+ 'KWT':['بنك الكويت المركزي','الكويت'], 'BHR':['مصرف البحرين المركزي','البحرين'], 'SDN':['بنك السودان المركزي','السودان'],
+ 'SSD':['BANK OF SOUTH SUDAN'], 'TUN':['البنك المركزي التونسي','تونس'], 'DZA':['بنك الجزائر','الجزائر'], 'MAR':['بنك المغرب','المغرب'],
+ 'MRT':['البنك المركزي الموريتاني','موريتانيا'], 'SOM':['BANKIGA DHEXE','الصومال'], 'PSE':['فلسطين'],
+ 'GEO':['საქართველოს ეროვნული ბანკი','საქართველო','ლარი'], 'ARM':['ՀԱՅԱՍՏԱՆԻ','ԿԵՆՏՐՈՆԱԿԱՆ ԲԱՆԿ','ԴՐԱՄ'],
+ 'ETH':['የኢትዮጵያ ብሔራዊ ባንክ','ኢትዮጵያ'], 'ERI':['ባንክ ኤርትራ','ኤርትራ','ናቕፋ'],
+ 'MDV':['MALDIVES MONETARY AUTHORITY'], 'BTN':['ROYAL MONETARY AUTHORITY OF BHUTAN'],
+}
+FORMER_NATIVE = {'SUN':['ГОСУДАРСТВЕННЫЙ БАНК СССР','БИЛЕТ ГОСУДАРСТВЕННОГО БАНКА','СССР'], 'YUG':['НАРОДНА БАНКА ЈУГОСЛАВИЈЕ','ЈУГОСЛАВИЈА'],
+ 'RUE':['ГОСУДАРСТВЕННЫЙ КРЕДИТНЫЙ БИЛЕТ'], 'VDR':['VIỆT NAM CỘNG HÒA'], 'MAN':['滿洲中央銀行','滿洲國'], 'OTT':['دولت عليه عثمانيه']}
+for k, v in NATIVE.items():
+    KW.setdefault(k, []).extend(v)
+
 # Banques centrales communes : les mots-clés de l'union pointent vers ses membres
 UNION_KW = {
  'XOF': ["BANQUE CENTRALE DES ETATS DE L'AFRIQUE DE L'OUEST", 'BCEAO'],
@@ -97,7 +134,16 @@ CONT = {'AF':'Afrique','NA':'Amérique du Nord','SA':'Amérique du Sud','AS':'As
 CONT_FIX = {'TLS':'AS','XKX':'EU','ESH':'AF','VAT':'EU','SXM':'NA','CUW':'NA','ABW':'NA','CYP':'EU','TUR':'AS','RUS':'EU','ARM':'AS','GEO':'AS','AZE':'AS','KAZ':'AS'}
 
 def strip(s):
-    return ''.join(c for c in unicodedata.normalize('NFD', s) if unicodedata.category(c) != 'Mn').upper()
+    # majuscules ; accents latins/grecs/cyrilliques retirés, signes des écritures indiennes/thaï conservés
+    out = []
+    for ch in s:
+        d = unicodedata.normalize('NFD', ch)
+        base = d[0]
+        if ord(base) < 0x0530 and len(d) > 1:
+            ch = ''.join(c for c in d if unicodedata.category(c) != 'Mn')
+            ch = unicodedata.normalize('NFC', ch)
+        out.append(ch)
+    return ''.join(out).upper()
 
 def cur_name(code):
     try: return get_currency_name(code, locale='fr')
@@ -145,7 +191,8 @@ def build(iso3):
             except Exception: pass
     kws |= {strip(k) for k in KW.get(iso3, [])}
     kws |= {strip(k) for k in CUSTOM.get(iso3, {}).get('kw', [])}
-    e['kw'] = sorted(k for k in kws if len(k) >= 4)
+    import re as _re
+    e['kw'] = sorted(k for k in kws if len(k) >= 4 or (len(k) >= 2 and _re.search(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]', k)))
     if iso3 in POINTS: e['pt'] = POINTS[iso3]
     return e
 
@@ -215,7 +262,7 @@ FORMER = [
  ('GCO','Gold Coast','1821-1957','GHA',False,['GOLD COAST']),
  ('TSL','Tchécoslovaquie / Bohême-Moravie','1939-1945','CZE',False,['BÖHMEN UND MÄHREN']),
 ]
-former = [dict(id=f[0], nom=f[1], periode=f[2], successeurs=f[3].split(), renomme=f[4], kw=[strip(k) for k in f[5]]) for f in FORMER]
+former = [dict(id=f[0], nom=f[1], periode=f[2], successeurs=f[3].split(), renomme=f[4], kw=[strip(k) for k in f[5] + FORMER_NATIVE.get(f[0], [])]) for f in FORMER]
 unions = {k: dict(nom=v['nom'], membres=v['membres'], kw=[strip(x) for x in UNION_KW.get(k, [])]) for k, v in UNIONS.items()}
 
 data = dict(genere=str(TODAY), continents=CONT, pays=entities, disparus=former, unions=unions)

@@ -10,6 +10,16 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/themes.css">
+<script>
+  // thème choisi (avant l'affichage, pour éviter un flash) — ?theme=xxx pour essayer
+  (function () {
+    var q = new URLSearchParams(location.search).get('theme');
+    var s = {}; try { s = JSON.parse(localStorage.getItem('bdm-settings') || '{}'); } catch (e) {}
+    var t = q || s.theme || 'classique';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 </head>
 <body>
 <header class="top">
@@ -124,6 +134,10 @@
   <!-- REGLAGES -->
   <section id="view-settings" class="view">
     <div class="card">
+      <h3>Apparence</h3>
+      <div class="themes" id="themePicker"></div>
+    </div>
+    <div class="card">
       <h3>Objectif</h3>
       <label class="row">Pays à compter dans le total
         <select id="sRef">
@@ -141,7 +155,7 @@
     </div>
     <div class="card">
       <h3>Reconnaissance des photos</h3>
-      <p class="hint">Sans réglage, l'appli lit le texte du billet (OCR gratuit, dans le navigateur) et devine le pays. Pour une reconnaissance bien plus fiable (valeur, année, pays disparus, écritures non latines), ajoute une clé API Gemini gratuite : <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. La clé reste sur cet appareil.</p>
+      <p class="hint">Sans réglage, l'appli lit le texte du billet (OCR gratuit, dans le navigateur) et devine le pays. Sans clé, l'appli lit 26 écritures (latin, cyrillique, grec, arabe, hébreu, chinois, japonais, coréen, thaï, devanagari, bengali, tamoul, géorgien, arménien, amharique, khmer, birman…) et détecte l'écriture automatiquement. Pour une reconnaissance encore plus fiable (valeur, année, référence Pick), ajoute une clé API Gemini gratuite : <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. La clé reste sur cet appareil.</p>
       <label class="row">Clé API Gemini (facultative)
         <input id="sKey" type="password" placeholder="AIza…" autocomplete="off">
       </label>

@@ -1,0 +1,227 @@
+/* =========================================================
+   Thèmes visuels — sélection dans Réglages (html[data-theme])
+   gravure · atlas · epure · album   (classique = style.css)
+   ========================================================= */
+@font-face{font-family:"Cormorant";src:url(../fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Cormorant";src:url(../fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant";src:url(../fonts/cormorant-garamond-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Cormorant";src:url(../fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"IM Fell";src:url(../fonts/im-fell-english-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IM Fell";src:url(../fonts/im-fell-english-latin-400-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:"Manrope";src:url(../fonts/manrope-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Manrope";src:url(../fonts/manrope-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Manrope";src:url(../fonts/manrope-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Manrope";src:url(../fonts/manrope-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Inter";src:url(../fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Inter";src:url(../fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url(../fonts/inter-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(../fonts/space-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(../fonts/space-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(../fonts/space-grotesk-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Special Elite";src:url(../fonts/special-elite-latin-400-normal.woff2) format("woff2");font-display:swap}
+
+/* ================= 1. GRAVURE — taille-douce, encre de nuit et or ================= */
+html[data-theme=gravure]{
+  --paper:#0c1619; --paper2:#14242a; --card:#112026; --ink:#efe5cc; --ink2:#9c9580;
+  --green:#e2bf73; --green2:#c9a25a; --mint:#3a4a3f; --gold:#d6b36a; --red:#e08a72;
+  --miss:#263840; --out:#17262c; --line:#2c3f45; --shadow:0 1px 0 rgba(214,179,106,.08), 0 8px 24px rgba(0,0,0,.35);
+  --own:#d4ad5f; --sea1:#0a1417; --sea2:#0d1b20; --mapstroke:#0a1417; --accent:#d4ad5f; --radius:4px;
+  --headbg:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cg fill='none' stroke='%23d6b36a' stroke-opacity='.13' stroke-width='.6'%3E%3Cpath d='M0 60 Q30 20 60 60 T120 60 T180 60 T240 60'/%3E%3Cpath d='M0 64 Q30 24 60 64 T120 64 T180 64 T240 64'/%3E%3Cpath d='M0 68 Q30 28 60 68 T120 68 T180 68 T240 68'/%3E%3Cpath d='M0 56 Q30 96 60 56 T120 56 T180 56 T240 56'/%3E%3Cpath d='M0 52 Q30 92 60 52 T120 52 T180 52 T240 52'/%3E%3Cpath d='M0 48 Q30 88 60 48 T120 48 T180 48 T240 48'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(120% 140% at 85% -20%, #1d3a40 0%, #0f2227 55%, #0a171b 100%);
+  --headink:#efe5cc; --headaccent:#e2bf73; --headline:#d6b36a;
+  --serif:"Cormorant",Garamond,serif; --sans:"Manrope",system-ui,sans-serif;
+  color-scheme:dark;
+}
+[data-theme=gravure] body{background:
+  radial-gradient(circle at 50% -10%, rgba(214,179,106,.06), transparent 50%),
+  repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px), var(--paper)}
+[data-theme=gravure] .top{border-bottom:1px solid var(--headline);box-shadow:0 3px 0 -2px var(--headline)}
+[data-theme=gravure] .brand h1{font-size:1.55rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-variant:small-caps}
+[data-theme=gravure] .pnum{font-size:1.2rem;font-style:italic}
+[data-theme=gravure] .pnum strong{font-size:2.1rem;font-style:normal;font-weight:700}
+[data-theme=gravure] .pbar{height:3px;background:rgba(214,179,106,.2)}
+[data-theme=gravure] .pbar>div{background:linear-gradient(90deg,#9c7a37,#f0d697,#b48c43)}
+[data-theme=gravure] h2,[data-theme=gravure] h3,[data-theme=gravure] .cont h4{letter-spacing:.04em;font-weight:600}
+[data-theme=gravure] .sec{font-size:1.5rem;text-align:center;font-style:italic}
+[data-theme=gravure] .sec::before,[data-theme=gravure] .sec::after{content:"❦";color:var(--gold);font-style:normal;margin:0 .6em;font-size:.9rem}
+[data-theme=gravure] .tabs{background:var(--paper);border-bottom-color:var(--line)}
+[data-theme=gravure] .tabs button{text-transform:uppercase;letter-spacing:.14em;font-size:.74rem}
+[data-theme=gravure] .tabs button.active{background:transparent;box-shadow:inset 0 -2px 0 var(--gold);color:var(--gold)}
+[data-theme=gravure] .card,[data-theme=gravure] .cont,[data-theme=gravure] .stat,[data-theme=gravure] .note,[data-theme=gravure] .crow,[data-theme=gravure] .mitem{
+  border:1px solid var(--line);outline:1px solid rgba(214,179,106,.18);outline-offset:-5px}
+[data-theme=gravure] .stat b,[data-theme=gravure] .cont h4{color:var(--gold);font-family:var(--serif)}
+[data-theme=gravure] .stat b{font-size:2rem}
+[data-theme=gravure] .mapwrap{border-color:#3a4a45;box-shadow:inset 0 0 60px rgba(0,0,0,.6), var(--shadow)}
+[data-theme=gravure] .mapwrap::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(214,179,106,.035) 0 1px, transparent 1px 4px)}
+[data-theme=gravure] #map .own{filter:drop-shadow(0 0 3px rgba(212,173,95,.45))}
+[data-theme=gravure] .status.own{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+[data-theme=gravure] .btn.primary{background:var(--gold);border-color:var(--gold);color:#0c1619}
+[data-theme=gravure] .fabbtn{background:radial-gradient(circle at 35% 30%,#f3dc9f,#c49a4c 55%,#8a6a2c);color:#0c1619;box-shadow:0 0 0 3px #0c1619, 0 0 0 4px var(--gold), 0 8px 20px rgba(0,0,0,.5)}
+[data-theme=gravure] .seg{background:transparent;border:1px solid var(--line)}
+[data-theme=gravure] .seg button.on{background:var(--gold);color:#0c1619}
+[data-theme=gravure] .note .th{filter:sepia(.15) contrast(1.05)}
+[data-theme=gravure] .note .tx b{font-size:1.1rem}
+
+/* ================= 2. ATLAS — cartographie ancienne, sépia et vermillon ================= */
+html[data-theme=atlas]{
+  --paper:#ecdfc1; --paper2:#e2d2ae; --card:#f3e9d2; --ink:#3a2a18; --ink2:#7a6448;
+  --green:#8b2f1f; --green2:#a4432c; --mint:#d9b99a; --gold:#9a6b2f; --red:#a4432c;
+  --miss:#e7d8b4; --out:#efe5cc; --line:#c4ab80; --shadow:0 1px 2px rgba(80,50,20,.18);
+  --own:#b4583e; --sea1:#c9d3c6; --sea2:#b7c5bb; --mapstroke:#7b5d3d; --accent:#8b2f1f; --radius:2px;
+  --headbg:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='-80 -80 160 160'%3E%3Cg fill='none' stroke='%233a2a18' stroke-opacity='.16'%3E%3Ccircle r='70'/%3E%3Ccircle r='64'/%3E%3Cpath d='M0-78L8 0 0 78-8 0z M-78 0L0-8 78 0 0 8z' fill='%233a2a18' fill-opacity='.06'/%3E%3Cpath d='M-50-50L50 50M50-50L-50 50'/%3E%3C/g%3E%3C/svg%3E") right 18px center / 120px no-repeat,
+    radial-gradient(140% 120% at 50% 0%, #efe3c6 0%, #dcc79c 100%);
+  --headink:#3a2a18; --headaccent:#8b2f1f; --headline:#7b5d3d;
+  --serif:"IM Fell",Georgia,serif; --sans:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+}
+[data-theme=atlas] body{background:
+  radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(120,80,30,.18) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),
+  var(--paper);background-attachment:fixed}
+[data-theme=atlas] .top{border-bottom:none;box-shadow:0 1px 0 var(--headline), 0 4px 0 -2px var(--headline)}
+[data-theme=atlas] .brand h1{font-size:1.7rem;font-style:italic;font-weight:400}
+[data-theme=atlas] .logo{filter:sepia(1) saturate(.6)}
+[data-theme=atlas] .search input{background:rgba(255,250,235,.6);border-color:var(--line);color:var(--ink)}
+[data-theme=atlas] .search input::placeholder{color:var(--ink2)}
+[data-theme=atlas] .pnum{font-family:var(--serif);font-size:1.15rem}
+[data-theme=atlas] .pnum strong{font-size:2rem}
+[data-theme=atlas] .pbar{background:rgba(58,42,24,.15);height:6px;border:1px solid rgba(58,42,24,.3);border-radius:0}
+[data-theme=atlas] .pbar>div{background:repeating-linear-gradient(90deg,#8b2f1f 0 8px,#a4432c 8px 10px)}
+[data-theme=atlas] h2,[data-theme=atlas] h3,[data-theme=atlas] .cont h4{font-weight:400}
+[data-theme=atlas] .sec{font-size:1.6rem;font-style:italic;border-bottom:1px solid var(--line);padding-bottom:4px}
+[data-theme=atlas] .tabs{background:transparent}
+[data-theme=atlas] .tabs button{font-family:var(--serif);font-size:1.02rem;font-style:italic}
+[data-theme=atlas] .tabs button.active{background:var(--card);box-shadow:inset 0 2px 0 var(--accent);color:var(--accent)}
+[data-theme=atlas] .card,[data-theme=atlas] .cont,[data-theme=atlas] .stat,[data-theme=atlas] .crow,[data-theme=atlas] .mitem{border:1px solid var(--line);box-shadow:inset 0 0 0 3px var(--card), inset 0 0 0 4px rgba(123,93,61,.35)}
+[data-theme=atlas] .mitem{border-style:dashed}
+[data-theme=atlas] .note{border:1px solid var(--line);padding:6px;background:var(--card);box-shadow:2px 3px 0 rgba(80,50,20,.12)}
+[data-theme=atlas] .note .th{border:1px solid var(--line);filter:sepia(.35)}
+[data-theme=atlas] .stat b{font-family:var(--serif);font-weight:400;font-size:2rem;color:var(--accent)}
+[data-theme=atlas] .mapwrap{border:6px double var(--mapstroke);border-radius:0;box-shadow:0 2px 10px rgba(80,50,20,.25)}
+[data-theme=atlas] .mapwrap::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(0deg, rgba(60,80,80,.10) 0 1px, transparent 1px 5px)}
+[data-theme=atlas] #map{position:relative}
+[data-theme=atlas] #map path.c{stroke-width:.6}
+[data-theme=atlas] .status.own{background:transparent;color:var(--accent);border:1px solid var(--accent);font-style:italic}
+[data-theme=atlas] .seg{background:transparent;border:1px solid var(--line);border-radius:0}
+[data-theme=atlas] .seg button{border-radius:0;font-style:italic}
+[data-theme=atlas] .seg button.on{background:var(--ink);color:var(--paper)}
+[data-theme=atlas] .btn{border-radius:0}
+[data-theme=atlas] .btn.primary{background:var(--accent);border-color:var(--accent);color:#f3e9d2}
+[data-theme=atlas] .fabbtn{border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--paper), 0 0 0 5px var(--accent), 0 6px 14px rgba(80,30,10,.35)}
+[data-theme=atlas] .zoom button{border-radius:0}
+
+/* ================= 3. ÉPURÉ — moderne, lisible, beaucoup de blanc ================= */
+html[data-theme=epure]{
+  --paper:#f6f7f9; --paper2:#eceef2; --card:#ffffff; --ink:#0f172a; --ink2:#64748b;
+  --green:#4338ca; --green2:#4f46e5; --mint:#c7d2fe; --gold:#4f46e5; --red:#e11d48;
+  --miss:#e2e8f0; --out:#f1f5f9; --line:#e5e7eb; --shadow:0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06);
+  --own:#4f46e5; --sea1:#f8fafc; --sea2:#f8fafc; --mapstroke:#ffffff; --accent:#0f172a; --radius:18px;
+  --headbg:var(--paper); --headink:#0f172a; --headaccent:#4f46e5; --headline:transparent;
+  --serif:"Manrope",system-ui,sans-serif; --sans:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){html[data-theme=epure]{
+  --paper:#0b0f19; --paper2:#151b28; --card:#111827; --ink:#f1f5f9; --ink2:#94a3b8;
+  --green:#a5b4fc; --green2:#818cf8; --mint:#312e81; --gold:#818cf8; --red:#fb7185;
+  --miss:#1f2937; --out:#151b28; --line:#1f2937; --own:#818cf8; --sea1:#0b0f19; --sea2:#0b0f19; --mapstroke:#0b0f19;
+  --accent:#f1f5f9; --headink:#f1f5f9; --headaccent:#a5b4fc; color-scheme:dark}}
+[data-theme=epure] .top{border-bottom:0;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--paper) 85%,transparent)}
+[data-theme=epure] .logo{border-radius:12px}
+[data-theme=epure] .brand h1{font-weight:800;letter-spacing:-.02em;font-size:1.2rem}
+[data-theme=epure] .brand .sub{opacity:1;color:var(--ink2)}
+[data-theme=epure] .search input{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px}
+[data-theme=epure] .search input::placeholder{color:var(--ink2)}
+[data-theme=epure] .pnum{font-family:var(--serif);font-weight:600;color:var(--ink2)}
+[data-theme=epure] .pnum strong{font-size:2.2rem;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+[data-theme=epure] .pbar{height:10px;background:var(--paper2);border-radius:10px}
+[data-theme=epure] .pbar>div{border-radius:10px;background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+[data-theme=epure] .pmeta{color:var(--ink2);opacity:1}
+[data-theme=epure] h2,[data-theme=epure] h3,[data-theme=epure] .cont h4{font-weight:800;letter-spacing:-.02em}
+[data-theme=epure] .tabs{background:var(--paper);border-bottom:0;gap:6px}
+[data-theme=epure] .tabs button{border-radius:12px;font-weight:500}
+[data-theme=epure] .tabs button.active{background:var(--ink);color:var(--paper);box-shadow:none}
+[data-theme=epure] .card,[data-theme=epure] .cont,[data-theme=epure] .stat,[data-theme=epure] .note,[data-theme=epure] .crow,[data-theme=epure] .mitem{border:1px solid var(--line);border-radius:var(--radius)}
+[data-theme=epure] .crow,[data-theme=epure] .mitem{border-radius:14px}
+[data-theme=epure] .mitem{border-style:solid}
+[data-theme=epure] .stat b{font-family:var(--serif);font-weight:800;font-size:1.9rem;letter-spacing:-.03em;color:var(--ink)}
+[data-theme=epure] .mapwrap{border:1px solid var(--line);box-shadow:var(--shadow)}
+[data-theme=epure] .seg{border-radius:12px}
+[data-theme=epure] .seg button{border-radius:9px}
+[data-theme=epure] .btn{border-radius:12px}
+[data-theme=epure] .btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+[data-theme=epure] .status{border-radius:8px;font-weight:600}
+[data-theme=epure] .fabbtn{border-radius:20px;color:var(--paper)}
+[data-theme=epure] .note .th{border-radius:0}
+[data-theme=epure] .zoom button{border-radius:12px}
+@media (max-width:760px){[data-theme=epure] .tabs button.active{background:var(--paper2);color:var(--ink)}}
+
+/* ================= 4. ALBUM — carnet de voyage, timbres et tampons ================= */
+html[data-theme=album]{
+  --paper:#f3eee4; --paper2:#e8e1d2; --card:#fffdf8; --ink:#1e2433; --ink2:#6b6f7a;
+  --green:#1e3a5f; --green2:#2a6f6b; --mint:#bfdcd6; --gold:#c9472b; --red:#c9472b;
+  --miss:#e6dfcf; --out:#efeadf; --line:#d9d1c0; --shadow:0 2px 0 rgba(30,36,51,.06), 0 6px 16px rgba(30,36,51,.08);
+  --own:#2a6f6b; --sea1:#dde6e6; --sea2:#d2dddd; --mapstroke:#f3eee4; --accent:#c9472b; --radius:3px;
+  --headbg:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg,#24304a,#1b2539);
+  --headink:#e9dcc0; --headaccent:#e8c06a; --headline:#c9a44e;
+  --serif:"Special Elite","Courier New",monospace; --sans:"Space Grotesk",system-ui,sans-serif;
+}
+[data-theme=album] body{background:
+  linear-gradient(90deg, rgba(30,36,51,.035) 1px, transparent 1px) 0 0/24px 24px,
+  linear-gradient(rgba(30,36,51,.035) 1px, transparent 1px) 0 0/24px 24px, var(--paper)}
+[data-theme=album] .top{border-bottom:0;box-shadow:inset 0 -6px 0 -3px var(--headline), 0 4px 12px rgba(0,0,0,.2)}
+[data-theme=album] .brand h1{font-size:1.35rem;letter-spacing:.06em;text-transform:uppercase;color:var(--headaccent)}
+[data-theme=album] .logo{border-radius:50%;box-shadow:0 0 0 2px var(--headline)}
+[data-theme=album] .pnum strong{font-size:2rem}
+[data-theme=album] .pbar{height:8px;border-radius:0;background:rgba(233,220,192,.15)}
+[data-theme=album] .pbar>div{background:repeating-linear-gradient(90deg,var(--headaccent) 0 10px,transparent 10px 13px)}
+[data-theme=album] .search input{border-radius:4px}
+[data-theme=album] h2,[data-theme=album] h3,[data-theme=album] .cont h4{font-weight:400;letter-spacing:.02em}
+[data-theme=album] .sec{display:inline-block;background:var(--ink);color:var(--paper);padding:3px 12px 1px;transform:rotate(-1deg)}
+[data-theme=album] .tabs{background:var(--paper)}
+[data-theme=album] .tabs button{font-weight:500;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem}
+[data-theme=album] .tabs button.active{background:var(--ink);color:var(--paper);box-shadow:none;border-radius:4px 4px 0 0}
+/* cartes « timbre » : bords dentelés */
+[data-theme=album] .note,[data-theme=album] .stat,[data-theme=album] .cont{
+  position:relative;border:0;border-radius:0;background:var(--card);padding:12px;
+  box-shadow:0 1px 3px rgba(30,36,51,.18), 0 6px 14px rgba(30,36,51,.06)}
+[data-theme=album] .note::before,[data-theme=album] .stat::before,[data-theme=album] .cont::before{
+  content:"";position:absolute;inset:-4px;padding:7px;pointer-events:none;z-index:2;
+  background:radial-gradient(circle,var(--paper) 3.2px,transparent 3.8px) 0 0/10px 10px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+[data-theme=album] .note{padding:10px;overflow:visible}
+[data-theme=album] .note .th{outline:1px solid var(--line)}
+[data-theme=album] .grid .note:nth-child(3n+1){transform:rotate(-.6deg)}
+[data-theme=album] .grid .note:nth-child(3n+2){transform:rotate(.5deg)}
+[data-theme=album] .stat b{font-family:var(--serif);font-weight:400;color:var(--accent);font-size:1.9rem}
+[data-theme=album] .card{border:1px solid var(--line);border-radius:4px}
+[data-theme=album] .crow,[data-theme=album] .mitem{border-radius:4px}
+/* tampon encreur */
+[data-theme=album] .status{font-family:var(--serif);text-transform:uppercase;letter-spacing:.06em;border-radius:3px;background:transparent!important;border:2px solid currentColor;transform:rotate(-4deg);padding:1px 7px}
+[data-theme=album] .status.own{color:var(--own)} [data-theme=album] .status.miss{color:var(--accent);opacity:.75} [data-theme=album] .status.ind{color:#8a6d2b}
+[data-theme=album] .tag.x{background:var(--accent)}
+[data-theme=album] .mapwrap{border:8px solid var(--card);border-radius:2px;box-shadow:0 0 0 1px var(--line), 0 10px 24px rgba(30,36,51,.15);transform:rotate(-.25deg)}
+[data-theme=album] .seg{border-radius:4px;background:var(--paper2)}
+[data-theme=album] .seg button{border-radius:3px}
+[data-theme=album] .seg button.on{background:var(--ink);color:var(--paper)}
+[data-theme=album] .btn{border-radius:4px}
+[data-theme=album] .btn.primary{background:var(--accent);border-color:var(--accent)}
+[data-theme=album] .fabbtn{border-radius:50%;background:var(--accent);border:3px dashed rgba(255,255,255,.55)}
+
+/* ================= sélecteur de thème (Réglages) ================= */
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
+.themes button{border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;background:var(--card);text-align:left;color:var(--ink)}
+.themes button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.themes .sw4{height:54px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr}
+.themes span{display:block;padding:6px 9px;font-size:.85rem}
+.themes small{display:block;color:var(--ink2);font-size:.74rem}
+@media (max-width:760px){
+  [data-theme=gravure] .tabs button,[data-theme=album] .tabs button{letter-spacing:.02em;font-size:.62rem}
+  [data-theme=gravure] .tabs,[data-theme=album] .tabs,[data-theme=atlas] .tabs{background:var(--card)}
+  [data-theme=gravure] .tabs button.active{box-shadow:none;background:var(--paper2)}
+  [data-theme=gravure] .brand h1,[data-theme=album] .brand h1{font-size:1.05rem}
+}
