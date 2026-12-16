@@ -50,7 +50,9 @@ html[data-theme=gravure]{
 [data-theme=gravure] .pbar>div{background:linear-gradient(90deg,#9c7a37,#f0d697,#b48c43)}
 [data-theme=gravure] h2,[data-theme=gravure] h3,[data-theme=gravure] .cont h4{letter-spacing:.01em;font-weight:500}
 [data-theme=gravure] .sec{font-size:1.35rem;text-align:center;font-style:italic;font-weight:500}
-[data-theme=gravure] .sec::before,[data-theme=gravure] .sec::after{content:"";display:inline-block;width:40px;height:1px;background:var(--gold);opacity:.6;vertical-align:middle;margin:0 .8em}
+[data-theme=gravure] .sec{display:flex;align-items:center;justify-content:center;gap:.8em;white-space:nowrap}
+[data-theme=gravure] .sec::before,[data-theme=gravure] .sec::after{content:"";flex:0 1 48px;min-width:16px;height:1px;background:var(--gold);opacity:.6}
+@media (max-width:760px){[data-theme=gravure] .sec{font-size:1.15rem}}
 [data-theme=gravure] .tabs{background:var(--paper);border-bottom-color:var(--line)}
 [data-theme=gravure] .tabs button{font-size:.92rem;letter-spacing:.02em}
 [data-theme=gravure] .tabs button.active{background:transparent;box-shadow:inset 0 -2px 0 var(--gold);color:var(--gold)}
